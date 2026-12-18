@@ -153,7 +153,7 @@ footer p{margin:0 0 8px;max-width:70ch}
       <button id="w-pm" type="button" aria-pressed="false">Afternoon</button>
     </div>
     <div id="cal" role="group" aria-label="Pick a day"></div>
-    <p class="sub calnote">Score and weather are for each day's top pick. Snow is the most new snow at any zone.</p>
+    <p class="sub calnote">Each day shows its top pick: score, weather, high and low, and snowfall that day.</p>
     <section id="pick" aria-live="polite">
       <p class="when" id="dayTitle">Today</p>
       <h2 id="pickTitle">Checking the snow…</h2>
@@ -213,6 +213,8 @@ const SPOTS = [
   Z('rollins','Rollins Pass (east)',39.902,-105.645,10500,75,.5,.45,.3,true,'564:CO:SNTL','Old railroad grade climbing toward the Divide from East Portal. Mellow grade, often wind-scoured up high.'),
   Z('peru','Peru Creek / Montezuma',39.597,-105.865,10600,75,.55,.6,.4,true,'505:CO:SNTL','Mellow packed road up the valley; Saints John and Webster Pass for bigger riding.'),
   Z('vail','Vail Pass Rec Area',39.530,-106.217,11000,90,1,.8,1,true,'415:CO:SNTL','Groomed Shrine Pass trails for kids, open bowls for pow. Fee area; the lot fills early on weekends.'),
+  Z('corona','Corona Pass / Rollins west (Winter Park)',39.900,-105.740,10800,100,.8,.8,.8,true,'335:CO:SNTL','The west side of Rollins Pass up from Winter Park. Groomed Fraser Valley trails for the kids, open terrain toward Corona Pass for pow. Mind the wilderness boundaries.'),
+  Z('camphale','Camp Hale / Tennessee Pass',39.420,-106.310,10200,120,.75,.6,.45,true,'485:CO:SNTL','Wide groomed trails through the Camp Hale valley and meadows up toward Tennessee Pass. Good low-angle riding.'),
   Z('leadville','Leadville / Turquoise Lake',39.270,-106.400,10500,110,.75,.55,.3,true,'547:CO:SNTL','Groomed loops around Turquoise Lake and up the Hagerman Pass road. High and cold.'),
   Z('grandlake','Grand Lake trails',40.255,-105.860,9200,135,.95,.55,.5,true,'793:CO:SNTL','130+ miles of groomed trail. Great family day with a lunch stop in town.'),
   Z('redfeather','Red Feather Lakes',40.800,-105.700,9000,135,.65,.25,.2,true,'438:CO:SNTL','Rolling forest trails northwest of Fort Collins. Lower snow; best after storms from the east.'),
@@ -236,6 +238,8 @@ const INFO = {
   rollins:{lot:'Moffat Tunnel East Portal trailhead, Rollinsville, CO',den:75,th:9200,rig:'Hard',park:'Small lot near East Portal with limited trailer turnaround.',fee:'No fee.',amen:'No facilities. Food in Nederland or Rollinsville.',cam:'CO-119 above Black Hawk',camId:26613,camAt:'39.7694,-105.4502'},
   peru:{lot:'Peru Creek trailhead, Montezuma Rd, Dillon, CO',den:75,th:10000,rig:'Hard',park:'Small Peru Creek lot on Montezuma Rd. Fills on weekends; hard with trailers.',fee:'No fee.',amen:'No facilities. Food in Keystone or Dillon.',cam:'I-70 Eisenhower Tunnel',camId:27341,camAt:'39.6775,-105.9389'},
   vail:{lot:'Vail Pass Rest Area, I-70 exit 190, CO',den:95,th:10600,rig:'Easy',park:'Big lot at the I-70 Vail Pass rest area (exit 190), but it fills early on weekends.',fee:'Daily per-rider fee for the rec area.',amen:'Restrooms at the rest area.',cam:'I-70 Vail Pass summit',camId:26595,camAt:'39.5294,-106.2173'},
+  corona:{lot:'Rollins Pass Road trailhead parking, Winter Park, CO',den:105,th:9300,rig:'OK',park:'Plowed staging off Rollins Pass Rd (CR 80) above Winter Park. Busy on weekends; arrive early with trailers.',fee:'No fee.',amen:'Gas and food in Winter Park and Fraser.',cam:'US-40 Winter Park',camId:23517,camAt:'39.8566,-105.7527'},
+  camphale:{lot:'Camp Hale snowmobile parking, US-24, CO',den:125,th:9200,rig:'Easy',park:'Plowed pullouts and lots along US-24 at Camp Hale and Tennessee Pass.',fee:'No fee.',amen:'No facilities. Gas and food in Leadville.',cam:'CO-91 Fremont Pass',camId:1020,camAt:'39.3673,-106.1878'},
   leadville:{lot:'Turquoise Lake snowmobile parking, Leadville, CO',den:115,th:10000,rig:'Easy',park:'Plowed trailhead lots around Turquoise Lake.',fee:'No fee.',amen:'Gas and food in Leadville.',cam:'CO-91 Fremont Pass',camId:1020,camAt:'39.3673,-106.1878'},
   grandlake:{lot:'Grand Lake snowmobile trailhead parking, Grand Lake, CO',den:135,th:8400,rig:'Easy',park:'Several plowed staging lots around town; trailer friendly.',fee:'No fee.',amen:'Food, gas and rentals in Grand Lake.',cam:'US-40 Berthoud Falls, below the pass',camId:964,camAt:'39.7700,-105.8135'},
   redfeather:{lot:'Red Feather Lakes snowmobile trailhead parking, CO',den:130,th:8300,rig:'Tight',park:'Small staging lots off Red Feather Lakes Rd.',fee:'No fee.',amen:'Store and gas in Red Feather Lakes.',cam:'US-287 Virginia Dale',camId:19449,camAt:'40.9516,-105.3461'},
@@ -429,7 +433,7 @@ function metricsRaw(i, d){
   const date = parseYmd(D.time[k]);
   let conf = null;
   for (let j = Math.max(state.t0, k - 3); j <= k; j++) { const c = agreement(i, D.time[j]); if (c && c.mean >= 2 && (!conf || c.spread > conf.spread)) conf = c; }
-  return {s, date, conf, dayGust, sunset, snowLine: W?.snowLine ?? null, dayOf, storm, raw72, base, src, hi, lo, gust, wind, sun, warmSince, windSince, avy: state.avy[s.id] || null, busy: busy(date)};
+  return {daySnow: dayTot, s, date, conf, dayGust, sunset, snowLine: W?.snowLine ?? null, dayOf, storm, raw72, base, src, hi, lo, gust, wind, sun, warmSince, windSince, avy: state.avy[s.id] || null, busy: busy(date)};
 }
 
 // Weather during the riding window (morning 8-12 or afternoon 12-4) from hourly data
@@ -557,7 +561,7 @@ function rankRaw(d){
 // ---------- Render: home ----------
 const dayName = (date, d) => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : date.toLocaleDateString('en-US', {weekday: 'long'});
 const short = date => date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
-const skyIcon = m => m.dayOf >= 1 ? '🌨️' : m.sun >= 0.7 ? '☀️' : m.sun >= 0.4 ? '⛅' : '☁️';
+const skyIcon = m => m.dayOf >= 1 || (m.daySnow >= 2 && m.sun < 0.4) ? '🌨️' : m.sun >= 0.7 ? '☀️' : m.sun >= 0.4 ? '⛅' : '☁️';
 const sky = m => m.dayOf >= 3 ? `Snowing, ${r0(m.dayOf)}"` : m.dayOf >= 1 ? 'Light snow' : m.sun >= 0.7 ? 'Sunny' : m.sun >= 0.4 ? 'Partly sunny' : 'Cloudy';
 
 async function share(x, btn){
@@ -626,7 +630,7 @@ function renderHome(){
   $('far').innerHTML = far.map(x => row(x, false)).join('');
 
   $('cal').innerHTML = days.map(({d, r}) => {
-    const t = r.pick, snow = Math.max(...r.all.map(x => x.m.dayOf));
+    const t = r.pick;
     return `<button class="day" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
       ${d === bestDay.d ? '<span class="best">Best</span>' : ''}
       <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
@@ -634,7 +638,7 @@ function renderHome(){
       <span class="ic" aria-hidden="true">${skyIcon(t.m)}</span>
       <span class="hl">${r0(t.m.hi)}°<i>${r0(t.m.lo)}°</i></span>
       <span class="sc" style="background:${scoreColor(r.best)}">${r.best}</span>
-      <span class="sn">${snow >= 1 ? r0(snow) + '"' : ''}</span></button>`;
+      <span class="sn">${t.m.daySnow >= 1 ? r0(t.m.daySnow) + '" snow' : ''}</span></button>`;
   }).join('');
   renderGear();
 }
@@ -692,6 +696,8 @@ const ROUTE = {
   rollins: {way: 'C-470 to Golden, Golden Gate Canyon Rd and CO-119 to Rollinsville, then East Portal Rd.', alt: 'I-70 to CO-119 through Black Hawk takes about as long but sits in I-70 traffic. Skip it on weekends.'},
   peru: {way: 'I-70 west through the Eisenhower Tunnel, US-6 to Keystone, then Montezuma Rd.', i70: 1, alt: 'No I-70: US-285 to Fairplay, CO-9 over Hoosier Pass through Breck to Dillon. About 45 min longer, but a sure thing on a weekend morning.'},
   vail: {way: 'I-70 west through the tunnel to exit 190 at the top of Vail Pass.', i70: 1, alt: 'Skip the tunnel traffic: US-285 to Fairplay, CO-9 over Hoosier Pass to Frisco, then I-70 west. About 45 min longer.'},
+  corona: {way: 'CO-74 to I-70 at Evergreen, west to US-40, then over Berthoud Pass to Winter Park.', i70: 1, pass: 'Berthoud Pass'},
+  camphale: {way: 'I-70 west to Copper, CO-91 over Fremont Pass to Leadville, then US-24 north toward Tennessee Pass.', i70: 1, alt: 'Skip the tunnel: US-285 to Fairplay, CO-9 over Hoosier Pass to Frisco, then I-70 to Copper and CO-91. About 30 min longer.', pass: 'Fremont and Tennessee Passes'},
   leadville: {way: 'US-285 to Fairplay, CO-9 over Hoosier Pass to Frisco, a short hop on I-70 to Copper, then CO-91 over Fremont Pass.', alt: 'On a weekday, I-70 all the way to Copper is about the same time.', pass: 'Hoosier and Fremont Passes'},
   grandlake: {way: 'I-70 west to US-40, over Berthoud Pass to Granby, then US-34.', i70: 1, pass: 'Berthoud Pass'},
   redfeather: {way: 'C-470 to I-25 north to Fort Collins, then US-287 and CR-74E.'},
