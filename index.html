@@ -208,7 +208,7 @@ footer p{margin:0 0 8px;max-width:70ch}
 
   <footer>
     <p><b>Off-trail score.</b> Fresh snow (45 points, last 3 days, newest counts most), snow quality (35: cold, no warm-up and no big wind since the storm) and the riding day itself (20: sun and calm). Then base depth caps it: under 24" off-trail is rocks and stumps, 36" or more is full credit.</p>
-    <p><b>Trail day score.</b> How cold it feels on a moving sled (50 points, wind chill at riding speed plus the wind), sun (25) and calm (25), capped by base depth for the groomers (18" or more is full credit).</p>
+    <p><b>Trail day score.</b> How cold it feels on a moving sled (35 points, wind chill at riding speed plus the wind), trail surface (30: fresh snow in the last 3 days is best, packed trails get half, slushy or icy trails less), sun (20) and calm (15), capped by base depth for the groomers (18" or more is full credit). A 90+ needs nice weather and recent snow.</p>
     <p><b>Riding window.</b> Morning scores 8 to noon and afternoon scores noon to 4, using hourly temperature, wind, sun and snowfall. Snow that falls before the window counts as fresh.</p>
     <p><b>Not in the score.</b> Drive time, avalanche danger and crowds are shown as flags. Zones are always listed nearest first. The headline pick is the nearest day trip within 10 points of the best one. At High or Extreme avalanche danger, zones without real low-angle riding drop to the bottom.</p>
     <p><b>Data.</b> Forecast snowfall is a blend of five models from Open-Meteo (NWS National Blend of Models counted double, plus ECMWF, GFS, GEM and ICON) at each zone's riding elevation. Past snowfall takes the higher of the model and the measured SNOTEL depth gain. Snowpack vs normal compares SNOTEL snow water to its long-term median. Weather comes from Open-Meteo, measured snow depth from the nearest NRCS SNOTEL station, and today's CAIC danger via avalanche.org (Wyoming zones have no avalanche center). Drive times from Aspen Park are estimates. OpenSnow has no public feed, so each zone links to it.</p>
@@ -341,11 +341,18 @@ async function snotelData(triplets, days, el = 'SNWD'){
 }
 async function getSnotel(){
   const ids = [...new Set(SPOTS.map(s => s.snotel))], end = new Date(), beg = new Date(Date.now() - 6*864e5);
-  const p = new URLSearchParams({stationTriplets: ids.join(','), elements: 'SNWD,WTEQ', duration: 'DAILY', beginDate: ymd(beg), endDate: ymd(end), centralTendencyType: 'MEDIAN'});
-  const r = await fetch('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + p);
-  if (!r.ok) throw new Error('snotel ' + r.status);
+  // One request per station: the server's firewall rejects some station combinations, and one bad request must not sink the rest
+  const one = async id => {
+    const p = new URLSearchParams({stationTriplets: id, elements: 'SNWD,WTEQ', duration: 'DAILY', beginDate: ymd(beg), endDate: ymd(end), centralTendencyType: 'MEDIAN'});
+    const r = await fetch('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + p);
+    if (!r.ok) throw new Error('snotel ' + r.status);
+    return r.json();
+  };
+  const got = await Promise.allSettled(ids.map(one));
+  const sts = got.filter(g => g.status === 'fulfilled').flatMap(g => g.value);
+  if (!sts.length) throw new Error('snotel down');
   const out = {};
-  for (const st of await r.json()) {
+  for (const st of sts) {
     const o = {series: {}};
     for (const d of st.data || []) {
       const vals = (d.values || []).filter(v => v.value != null), code = d.stationElement?.elementCode;
@@ -530,7 +537,14 @@ function score(m, mode){
     const comfort = lerp(chill, -5, 25);
     const b = m.base;
     const baseF = b == null ? 0.8 : b < 8 ? 0.15 : b < 12 ? 0.4 : b < 18 ? 0.4 + 0.6 * (b - 12) / 6 : 1;
-    total = (50 * comfort + 25 * m.sun + 25 * calm) * baseF;
+    // Trail surface: fresh snow makes soft trails; warm sun makes slush; dry spells after warm days get firm and icy
+    const fresh = clamp(m.raw72 / 4), slush = m.hi > 34, icy = m.raw72 < 1 && m.warmSince > 36;
+    const surface = clamp(0.5 + 0.5 * fresh - (slush ? 0.2 : 0) - (icy ? 0.15 : 0));
+    total = (35 * comfort + 20 * m.sun + 15 * calm + 30 * surface) * baseF;
+    if (m.raw72 >= 2) flags.push(['good', `${r0(m.raw72)}" fresh on the trails`]);
+    else if (m.raw72 < 0.5) flags.push(['', 'No new snow lately, packed trails']);
+    if (slush) flags.push(['warn', 'Warm, trails may turn slushy']);
+    if (icy) flags.push(['warn', 'Warm days then no snow, trails may be firm or icy']);
     if (m.dayOf >= 3) { total *= 0.85; flags.push(['warn', 'Snowing hard, poor visibility']); }
     extra = {chill};
     if (chill < 5) flags.push(['warn', `Feels like ${r0(chill)}°F on the sled, cold if kids come`]);
