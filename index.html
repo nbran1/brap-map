@@ -22,7 +22,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 a{color:var(--acc2)}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,summary,label{touch-action:manipulation}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 header{background:#0c1724;color:#eef4f8;padding:calc(20px + env(safe-area-inset-top)) 0 0}
@@ -360,7 +361,7 @@ async function load(){
   $('status').className = ''; $('status').textContent = 'Updating…';
   const notes = [];
   // Re-render as each feed lands, so the page fills in without waiting on the slowest one
-  const step = (p, ok, fail) => p.then(v => { ok(v); bump(); if (state.wx) route(); }, () => notes.push(fail));
+  const step = (p, ok, fail) => p.then(v => { ok(v); bump(); if (state.wx) { route(); warm(); } }, () => notes.push(fail));
   await Promise.all([
     step(getWeather(), v => { state.wx = v; state.at = Date.now(); setT0(); }, 'Forecast did not load' + (state.wx ? ', showing the last saved one' : '')),
     step(getSnotel(), v => { state.snotel = v; }, 'SNOTEL did not answer, base depth is from the model'),
@@ -792,10 +793,26 @@ function route(){
 }
 
 // ---------- Events ----------
-$('m-pow').addEventListener('click', () => { state.mode = 'pow'; route(); });
-$('m-kids').addEventListener('click', () => { state.mode = 'kids'; route(); });
-$('w-am').addEventListener('click', () => { state.win = 'am'; route(); });
-$('w-pm').addEventListener('click', () => { state.win = 'pm'; route(); });
+// Flip the button right away, then redraw on the next frame so the tap feels instant
+const setView = (k, v) => {
+  if (state[k] === v) return;
+  state[k] = v; header();
+  requestAnimationFrame(() => setTimeout(() => { route(); warm(); }, 0));
+};
+$('m-pow').addEventListener('click', () => setView('mode', 'pow'));
+$('m-kids').addEventListener('click', () => setView('mode', 'kids'));
+$('w-am').addEventListener('click', () => setView('win', 'am'));
+$('w-pm').addEventListener('click', () => setView('win', 'pm'));
+// Work out the other tab's and window's scores while the phone is idle, so switching is instant
+function warm(){
+  if (!state.wx) return;
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+  idle(() => {
+    const keep = {mode: state.mode, win: state.win};
+    for (const mode of ['pow', 'kids']) for (const win of ['am', 'pm']) { state.mode = mode; state.win = win; for (let d = 0; d < 7; d++) rank(d); }
+    Object.assign(state, keep);
+  });
+}
 $('zset').addEventListener('toggle', () => { if ($('zset').open) renderZones(); });
 $('zList').addEventListener('change', e => {
   const h = new Set(store.get('sled-hidden') || []), id = e.target.dataset.z;
@@ -830,6 +847,7 @@ const cache = store.get('sled-cache3');
 if (cache?.wx?.length === SPOTS.length) { Object.assign(state, {wx: cache.wx, snotel: cache.snotel || {}, avy: cache.avy || {}, models: cache.models || null, at: cache.at}); setT0(); }
 route();
 // Reopening the app within 20 minutes reuses saved data; Refresh always pulls fresh
+warm();
 if (!state.at || Date.now() - state.at > 20 * 60e3 || !state.models) load();
 }
 </script>
