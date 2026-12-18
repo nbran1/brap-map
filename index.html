@@ -56,6 +56,7 @@ details.row{background:var(--card);border:1px solid var(--line);border-radius:14
 details.row summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:58px}
 details.row summary::-webkit-details-marker{display:none}
 details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
+.th+.th{margin-top:10px}
 details.row.pick{border:2px solid var(--acc)}
 .pk{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#fff;font-style:normal;font-size:12px;font-weight:700;vertical-align:2px}
 details.row[open] summary::after{content:"–"}
@@ -521,6 +522,7 @@ function score(m, mode){
   if (lvl >= 3 && mode === 'pow') flags.push(['warn', `${AVY[lvl][0]} avalanche danger` + (lvl >= 4 ? (s.low ? ', low angle only' : ', few low-angle options') : ', keep it under 30°')]);
   if (lvl >= 4 && mode === 'kids') flags.push(['warn', `${AVY[lvl][0]} avalanche danger, stay on groomed trails`]);
   if (s.wy) flags.push(['', 'Wyoming permit, no avalanche center']);
+  flags.push(...routeImpact(s, m).flags);
   if (m.busy && s.crowd >= 0.5) flags.push(['warn', s.crowd >= 0.9 ? 'Weekend: lot fills early, go at dawn' : 'Weekend crowds']);
   if (mode === 'pow' && lvl >= 4 && !s.low) extra.demote = true;
   total = Math.round(Math.max(0, Math.min(100, total)));
@@ -538,7 +540,11 @@ function rankRaw(d){
   const ok = close.filter(x => !x.demote), bestClose = Math.max(0, ...ok.map(x => x.total));
   // Pick: the nearest day trip within 10 points of the best one
   const pick = ok.find(x => x.total >= bestClose - 10) || close[0];
-  const worth = farAll.filter(x => !x.demote && x.total >= bestClose + WORTH && x.total >= 50);
+  // Worth the drive: beat the best day trip by 15, plus 10 more for every hour past 2.
+  // If a nearer far zone is within 10 points, suggest that one instead.
+  const farOk = farAll.filter(x => !x.demote);
+  const worth = [...new Set(farOk.filter(x => x.total >= 50 && x.total >= bestClose + WORTH + 10 * (x.m.s.drive - DAYTRIP) / 60)
+    .map(x => farOk.find(y => y.total >= x.total - 10)))].sort((a, b) => a.m.s.drive - b.m.s.drive);
   return {close, worth, far: farAll.filter(x => !worth.includes(x)), all: sorted, pick, best: bestClose};
 }
 
@@ -662,12 +668,58 @@ function rowBody(x){
       <div class="figs">${figs.join('')}${pctFig(s)}</div>
       ${x.flags.length ? `<ul class="flags">${x.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}
       ${trailhead(s)}
+      ${routeBox(s, m)}
       <div class="links"><button class="share" type="button" data-i="${state.rows.indexOf(x)}">Share with buddy</button><a href="#z-${s.id}"><b>Zone page</b></a>${links(s, m.avy)}</div>`;
 }
 
 function pctFig(s){
   const p = state.snotel[s.snotel]?.pct;
   return p == null ? '' : `<div class="fig"><b>${p}%</b><span>Snowpack vs normal</span></div>`;
+}
+// How to get there from Aspen Park. i70: uses the busy I-70 stretch west of Floyd Hill. pass: a pass that closes in storms.
+const ROUTE = {
+  georgia: {way: 'US-285 over Kenosha Pass to Jefferson, then Michigan Creek Rd.'},
+  jones: {way: 'CO-74 to I-70 at Evergreen, west to Empire, then US-40 to Berthoud Falls.', i70: 1},
+  rollins: {way: 'C-470 to Golden, Golden Gate Canyon Rd and CO-119 to Rollinsville, then East Portal Rd.', alt: 'I-70 to CO-119 through Black Hawk takes about as long but sits in I-70 traffic. Skip it on weekends.'},
+  peru: {way: 'I-70 west through the Eisenhower Tunnel, US-6 to Keystone, then Montezuma Rd.', i70: 1, alt: 'No I-70: US-285 to Fairplay, CO-9 over Hoosier Pass through Breck to Dillon. About 45 min longer, but a sure thing on a weekend morning.'},
+  vail: {way: 'I-70 west through the tunnel to exit 190 at the top of Vail Pass.', i70: 1, alt: 'Skip the tunnel traffic: US-285 to Fairplay, CO-9 over Hoosier Pass to Frisco, then I-70 west. About 45 min longer.'},
+  leadville: {way: 'US-285 to Fairplay, CO-9 over Hoosier Pass to Frisco, a short hop on I-70 to Copper, then CO-91 over Fremont Pass.', alt: 'On a weekday, I-70 all the way to Copper is about the same time.', pass: 'Hoosier and Fremont Passes'},
+  grandlake: {way: 'I-70 west to US-40, over Berthoud Pass to Granby, then US-34.', i70: 1, pass: 'Berthoud Pass'},
+  redfeather: {way: 'C-470 to I-25 north to Fort Collins, then US-287 and CR-74E.'},
+  cottonwood: {way: 'US-285 the whole way, over Kenosha and Trout Creek Passes to Buena Vista.'},
+  willow: {way: 'I-70 to US-40, over Berthoud Pass to Granby, then CO-125 north.', i70: 1, pass: 'Berthoud Pass'},
+  stelmo: {way: 'US-285 over Kenosha and Trout Creek Passes to Nathrop, then Chalk Creek Rd.'},
+  gore: {way: 'I-70 to Silverthorne, CO-9 to Kremmling, then CO-134 to Gore Pass.', i70: 1, alt: 'US-40 over Berthoud Pass to Kremmling is about the same, and still starts on I-70.'},
+  rabbit: {way: 'I-70 to Silverthorne, CO-9 to Kremmling, then US-40 to Rabbit Ears Pass.', i70: 1},
+  monarch: {way: 'US-285 to Poncha Springs, then US-50 toward Monarch Pass.'},
+  cameron: {way: 'C-470 to I-25 north to Fort Collins, then CO-14 up the Poudre Canyon.'},
+  buffalo: {way: 'I-70 to Silverthorne, CO-9 to Kremmling, then US-40 over Rabbit Ears Pass to Steamboat.', i70: 1, pass: 'Rabbit Ears Pass'},
+  snowy: {way: 'C-470 to I-25 north, US-287 to Laramie, then WY-130 to Centennial.', pass: 'US-287 north of Fort Collins (wind closures)'},
+  columbine: {way: 'The Steamboat route (I-70, CO-9, US-40), then CR-129 north to Clark.', i70: 1, pass: 'Rabbit Ears Pass'},
+  battle: {way: 'I-25 north, US-287 to Laramie, WY-230 through Woods Landing to Encampment, then WY-70 west.', pass: 'US-287 and WY-230 (wind closures)'},
+};
+// Traffic and road notes for a zone on a given day, plus the flag for the list.
+function routeImpact(s, m){
+  const r = ROUTE[s.id] || {}, lines = [], flags = [];
+  const snowy = m.dayOf >= 2 || m.storm >= 6;
+  if (r.i70) {
+    if (m.busy) {
+      lines.push('Weekend or holiday: westbound I-70 backs up from Floyd Hill to the tunnel from about 7 to 10 am. Be past Idaho Springs by 7, or plan on 30 to 60 extra minutes.');
+      lines.push('Coming home, eastbound I-70 crawls from about 2 to 7 pm. Leave the lot by 1, or wait it out with dinner in the mountains.');
+      flags.push(['warn', state.win === 'pm' ? 'I-70 weekend: slow drive home this afternoon' : 'I-70 weekend morning: leave early or add 30 to 60 min']);
+    } else lines.push('Weekday: I-70 usually moves fine outside rush hour.');
+    if (snowy) { lines.push('Snow on the drive: traction law likely, and the tunnel or Vail Pass can close for a while.'); flags.push(['warn', 'Snowy I-70 drive, traction law likely']); }
+  } else {
+    lines.push('Skips the busy part of I-70, so weekend traffic is not much of a factor.');
+    if (m.busy) flags.push(['good', 'Skips I-70 weekend traffic']);
+  }
+  if (r.pass && snowy) lines.push(`${r.pass} can be slow or close in a storm. Check the cams before you leave.`);
+  return {way: r.way, alt: r.alt, lines, flags};
+}
+function routeBox(s, m){
+  if (!m) return '';
+  const r = routeImpact(s, m);
+  return `<div class="th"><p><b>Route:</b> ${esc(r.way || '')}</p>${r.alt ? `<p><b>Other way:</b> ${esc(r.alt)}</p>` : ''}${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
 }
 function trailhead(s){
   return `<div class="th"><p><b>Truck and trailer:</b> ${esc(s.rig)}. ${esc(RIGTXT[s.rig])}</p><p><b>Parking:</b> ${esc(s.park)}</p><p><b>Fees and permits:</b> ${esc(s.fee)}</p><p><b>Facilities:</b> ${esc(s.amen)}</p></div>`;
@@ -701,6 +753,7 @@ async function renderZone(id){
     <h2>${esc(s.name)}</h2>
     <p class="meta">~${hm(s.drive)} from Aspen Park, ${hm(s.den)} from Denver · riding around ${esc(s.elev.toLocaleString())} ft · ${esc(s.note)}</p>
     ${trailhead(s)}
+    ${routeBox(s, metrics(i, state.day))}
     <div class="figs">
       <div class="fig"><b>${r0(past)}"</b><span>Last 3 days</span></div>
       <div class="fig"><b>${r0(next)}"</b><span>Next 8 days</span></div>
