@@ -268,7 +268,7 @@ const scoreColor = s => s >= 80 ? '#3fd07a' : s >= 60 ? '#a8e05f' : s >= 40 ? '#
 const scoreWord = s => s >= 80 ? 'Send it' : s >= 60 ? 'Good' : s >= 40 ? 'Meh' : 'Skip';
 
 const saved = store.get('sled-ui') || {};
-const state = {win: saved.win === 'pm' ? 'pm' : 'am', mode: saved.mode === 'kids' ? 'kids' : 'pow', day: new Date().getHours() >= 17 ? 1 : 0, wx: null, t0: 3, avy: {}, snotel: {}, at: null, notes: [], hist: {}, models: null, rows: []};
+const state = {hiddenKey: JSON.stringify(store.get('sled-hidden') || []), win: saved.win === 'pm' ? 'pm' : 'am', mode: saved.mode === 'kids' ? 'kids' : 'pow', day: new Date().getHours() >= 17 ? 1 : 0, wx: null, t0: 3, avy: {}, snotel: {}, at: null, notes: [], hist: {}, models: null, rows: []};
 
 // ---------- Data ----------
 async function getWeather(){
@@ -360,7 +360,7 @@ async function load(){
   $('status').className = ''; $('status').textContent = 'Updating…';
   const notes = [];
   // Re-render as each feed lands, so the page fills in without waiting on the slowest one
-  const step = (p, ok, fail) => p.then(v => { ok(v); if (state.wx) route(); }, () => notes.push(fail));
+  const step = (p, ok, fail) => p.then(v => { ok(v); bump(); if (state.wx) route(); }, () => notes.push(fail));
   await Promise.all([
     step(getWeather(), v => { state.wx = v; state.at = Date.now(); setT0(); }, 'Forecast did not load' + (state.wx ? ', showing the last saved one' : '')),
     step(getSnotel(), v => { state.snotel = v; }, 'SNOTEL did not answer, base depth is from the model'),
@@ -368,7 +368,7 @@ async function load(){
     step(getModels(), v => { state.models = v; }, 'Model comparison did not load'),
   ]);
   state.notes = notes.length >= 3 && state.at ? [`No signal. Showing conditions saved ${new Date(state.at).toLocaleString('en-US', {weekday: 'short', hour: 'numeric', minute: '2-digit'})}`] : notes;
-  if (state.wx) store.set('sled-cache3', {wx: state.wx, snotel: state.snotel, avy: state.avy, at: state.at});
+  if (state.wx) store.set('sled-cache3', {wx: state.wx, snotel: state.snotel, avy: state.avy, models: state.models, at: state.at});
   route();
 }
 function setT0(){ const i = state.wx[0].daily.time.indexOf(ymd(new Date())); state.t0 = i >= 0 ? i : 3; }
@@ -380,7 +380,13 @@ function busy(date){
 }
 const windChill = (t, v) => v < 3 || t > 50 ? t : 35.74 + 0.6215*t - 35.75*v**0.16 + 0.4275*t*v**0.16;
 
-function metrics(i, d){
+// Results are remembered until new data arrives, so taps don't recompute every zone and day
+const memo = new Map();
+const bump = () => memo.clear();
+const remember = (key, fn) => { if (memo.has(key)) return memo.get(key); const v = fn(); memo.set(key, v); return v; };
+
+function metrics(i, d){ return remember(`m|${state.win}|${i}|${d}`, () => metricsRaw(i, d)); }
+function metricsRaw(i, d){
   const w = state.wx?.[i]; if (!w) return null;
   const D = w.daily, k = state.t0 + d, s = SPOTS[i];
   if (k >= D.time.length || k < 3) return null;
@@ -440,7 +446,8 @@ function blendAt(M, j){
   return wt ? sum / wt : null;
 }
 // Snowfall for zone i on day index j: blend for today and later, measured SNOTEL gain cross-checks past days
-function snowAt(i, j){
+function snowAt(i, j){ return remember(`s|${i}|${j}`, () => snowAtRaw(i, j)); }
+function snowAtRaw(i, j){
   const w = state.wx[i], D = w.daily, day = D.time[j], model = Math.max(0, D.snowfall_sum?.[j] ?? 0);
   if (day == null) return 0;
   if (j >= state.t0) { const M = state.models?.[i], mj = M?.time.indexOf(day); const b = mj >= 0 ? blendAt(M, mj) : null; return b ?? model; }
@@ -517,7 +524,8 @@ function score(m, mode){
 }
 
 // Rank: higher score first, closer wins close calls, no-low-angle zones sink on high avalanche days
-function rank(d){
+function rank(d){ return remember(`r|${state.mode}|${state.win}|${d}|${state.hiddenKey}`, () => rankRaw(d)); }
+function rankRaw(d){
   const hidden = new Set(store.get('sled-hidden') || []);
   const all = SPOTS.map((s, i) => !hidden.has(s.id) && metrics(i, d)).map(m => m && {m, ...score(m, state.mode)}).filter(Boolean);
   // Always nearest first; zones with no low-angle riding sink on high avalanche days
@@ -593,6 +601,7 @@ function renderHome(){
   $('daySub').textContent = (top.m.busy ? 'Weekend or holiday: crowded zones are flagged. ' : 'Weekday: busy zones are fair game. ')
     + (state.day > 0 ? 'Avalanche ratings are today\'s; check CAIC the night before.' : '');
   state.rows = [...close, ...worth, ...far];
+  $('zsetSum').textContent = `Zones shown (${SPOTS.length - JSON.parse(state.hiddenKey).length} of ${SPOTS.length})`;
   $('close').innerHTML = close.map(x => row(x, x === top)).join('');
   $('worthWrap').hidden = !worth.length;
   $('worth').innerHTML = worth.map(x => row(x, false)).join('');
@@ -609,7 +618,6 @@ function renderHome(){
       <span class="sn">${snow >= 1 ? r0(snow) + '"' : ''}</span></button>`;
   }).join('');
   renderGear();
-  if (!$('zset').open) renderZones();
 }
 
 function summary(x){
@@ -632,20 +640,25 @@ function row(x, open){
   const m = x.m, s = m.s;
   const line = [state.mode === 'pow' ? (m.raw72 >= 1 ? `${r0(m.raw72)}" new` : 'No new snow') : `Feels ${r0(x.chill)}°`,
     m.base != null ? `${r0(m.base)}" base` : null, sky(m), hm(s.drive)].filter(Boolean).join(' · ');
+  return `<details class="row" data-i="${state.rows.indexOf(x)}"${open ? ' open' : ''}><summary>
+    <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
+    <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>
+    <div class="body">${open ? rowBody(x) : ''}</div></details>`;
+}
+
+// Card details are built only when a card is opened
+function rowBody(x){
+  const m = x.m, s = m.s;
   const fig = (v, l) => `<div class="fig"><b>${v}</b><span>${l}</span></div>`;
   const figs = state.mode === 'pow'
     ? [fig(r0(m.raw72) + '"', '3 day new'), fig(esc(x.word), 'Snow'), fig(m.base == null ? '–' : r0(m.base) + '"', 'Base (' + m.src + ')'), fig(esc(sky(m)), 'Sky'), fig(r0(m.gust), 'Gusts mph'), fig(avyChip(m.avy), 'Avy danger')]
     : [fig(r0(x.chill) + '°', 'Feels on sled'), fig(r0(m.hi) + '° / ' + r0(m.lo) + '°', 'High / low'), fig(esc(sky(m)), 'Sky'), fig(r0(m.gust), 'Gusts mph'), fig(m.base == null ? '–' : r0(m.base) + '"', 'Base (' + m.src + ')'), fig(avyChip(m.avy), 'Avy danger')];
-  return `<details class="row"${open ? ' open' : ''}><summary>
-    <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
-    <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>
-    <div class="body">
+  return `
       <div class="meta">${esc(scoreWord(x.total))}${state.win === 'pm' && m.sunset ? ` · sunset ${esc(fmtTime(m.sunset))}` : ''} · ~${hm(s.drive)} from you, ${hm(s.den)} from Denver · ${esc(s.elev.toLocaleString())} ft. ${esc(s.note)}</div>
       <div class="figs">${figs.join('')}${pctFig(s)}</div>
       ${x.flags.length ? `<ul class="flags">${x.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}
       ${trailhead(s)}
-      <div class="links"><button class="share" type="button" data-i="${state.rows.indexOf(x)}">Share with buddy</button><a href="#z-${s.id}"><b>Zone page</b></a>${links(s, m.avy)}</div>
-    </div></details>`;
+      <div class="links"><button class="share" type="button" data-i="${state.rows.indexOf(x)}">Share with buddy</button><a href="#z-${s.id}"><b>Zone page</b></a>${links(s, m.avy)}</div>`;
 }
 
 function pctFig(s){
@@ -783,11 +796,12 @@ $('m-pow').addEventListener('click', () => { state.mode = 'pow'; route(); });
 $('m-kids').addEventListener('click', () => { state.mode = 'kids'; route(); });
 $('w-am').addEventListener('click', () => { state.win = 'am'; route(); });
 $('w-pm').addEventListener('click', () => { state.win = 'pm'; route(); });
+$('zset').addEventListener('toggle', () => { if ($('zset').open) renderZones(); });
 $('zList').addEventListener('change', e => {
   const h = new Set(store.get('sled-hidden') || []), id = e.target.dataset.z;
   if (e.target.checked) h.delete(id); else h.add(id);
   if (SPOTS.filter(s => s.drive <= DAYTRIP && !h.has(s.id)).length === 0) { e.target.checked = true; return; }
-  store.set('sled-hidden', [...h]); renderHome(); $('zsetSum').textContent = `Zones shown (${SPOTS.length - h.size} of ${SPOTS.length})`;
+  store.set('sled-hidden', [...h]); state.hiddenKey = JSON.stringify([...h]); renderHome(); $('zsetSum').textContent = `Zones shown (${SPOTS.length - h.size} of ${SPOTS.length})`;
 });
 $('refresh').addEventListener('click', load);
 $('mapBack').addEventListener('click', () => { location.hash = ''; });
@@ -799,6 +813,10 @@ const pickDay = e => {
 };
 $('cal').addEventListener('click', pickDay);
 $('pickSub').addEventListener('click', pickDay);
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches?.('details.row') || !d.open) return;
+  const body = d.querySelector('.body'); if (!body.innerHTML) body.innerHTML = rowBody(state.rows[+d.dataset.i]);
+}, true);
 $('home').addEventListener('click', e => { const b = e.target.closest('button.share'); if (b) share(state.rows[+b.dataset.i], b); });
 $('gearList').addEventListener('change', e => { const t = store.get('sled-gear') || {}; t[e.target.id] = e.target.checked; store.set('sled-gear', t); });
 $('gearReset').addEventListener('click', () => { const t = store.get('sled-gear') || {}; for (const k of Object.keys(t)) if (k.startsWith('gear-' + state.mode)) delete t[k]; store.set('sled-gear', t); renderGear(); });
@@ -809,9 +827,10 @@ addEventListener('claude:export', e => {
 });
 
 const cache = store.get('sled-cache3');
-if (cache?.wx?.length === SPOTS.length) { Object.assign(state, {wx: cache.wx, snotel: cache.snotel || {}, avy: cache.avy || {}, at: cache.at}); setT0(); }
+if (cache?.wx?.length === SPOTS.length) { Object.assign(state, {wx: cache.wx, snotel: cache.snotel || {}, avy: cache.avy || {}, models: cache.models || null, at: cache.at}); setT0(); }
 route();
-load();
+// Reopening the app within 20 minutes reuses saved data; Refresh always pulls fresh
+if (!state.at || Date.now() - state.at > 20 * 60e3 || !state.models) load();
 }
 </script>
 </body>
