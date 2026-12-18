@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-:root{color-scheme:light dark;--acc:#ff5a1f;--bg:#f3f7fa;--card:#fff;--ink:#0c1724;--mute:#53657a;--line:#dbe4ec;--acc2:#1d5fa8;--snow:#3b82d6;--err:#9b2c05;--warnbg:#ffe3d6;--warnfg:#8a2a05;--goodbg:#dff3e6;--goodfg:#145a2c}
-@media (prefers-color-scheme:dark){:root{--bg:#0c1724;--card:#13233a;--ink:#eef4f8;--mute:#9fb1c4;--line:#22364f;--acc2:#7fb6ff;--snow:#7fb6ff;--err:#ffb38f;--warnbg:#4a2414;--warnfg:#ffc2a8;--goodbg:#163a26;--goodfg:#a6e7bd}}
+:root{color-scheme:light dark;--acc:#ff5a1f;--bg:#f3f7fa;--card:#fff;--ink:#0c1724;--mute:#53657a;--line:#dbe4ec;--acc2:#1d5fa8;--snow:#3b82d6;--err:#9b2c05;--warnbg:#ffe3d6;--warnfg:#8a2a05;--goodbg:#dff3e6;--goodfg:#145a2c;--sunfg:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1724;--card:#13233a;--ink:#eef4f8;--mute:#9fb1c4;--line:#22364f;--acc2:#7fb6ff;--snow:#7fb6ff;--err:#ffb38f;--warnbg:#4a2414;--warnfg:#ffc2a8;--goodbg:#163a26;--goodfg:#a6e7bd;--sunfg:#f5c04a}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
@@ -56,12 +56,16 @@ h3.sec{font-size:26px;margin:28px 0 4px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .list{display:grid;gap:10px}
 details.row{background:var(--card);border:1px solid var(--line);border-radius:14px}
-details.row summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:58px}
-details.row summary::-webkit-details-marker{display:none}
-details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
+details.row>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:58px}
+details.row>summary::-webkit-details-marker{display:none}
+details.row>summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
 .th+.th{margin-top:10px}
 .spots{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px}
 .spots summary{min-height:48px;display:flex;flex-direction:column;justify-content:center;font-weight:600;cursor:pointer;padding:8px 0}
+.spots>summary{list-style:none;position:relative;padding-right:30px}
+.spots>summary::-webkit-details-marker{display:none}
+.spots>summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:22px;font-weight:400;color:var(--mute)}
+.spots[open]>summary::after{content:"–"}
 .spots summary small{font-weight:400;color:var(--mute);font-size:13px}
 .spots ul{list-style:none;margin:0;padding:0}
 .spots li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
@@ -80,10 +84,10 @@ details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var
 .ll{color:var(--mute);font-size:13px;white-space:nowrap}
 details.row.pick{border:2px solid var(--acc)}
 .pk{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#fff;font-style:normal;font-size:12px;font-weight:700;vertical-align:2px}
-details.row[open] summary::after{content:"–"}
+details.row[open]>summary::after{content:"–"}
 .score{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;color:#0c1724;font-family:"Barlow Condensed";font-size:23px;line-height:1}
 .ln b{display:block}
-.ln span{font-size:14px;color:var(--mute)}
+.ln>span{font-size:14px;color:var(--mute)}
 .body{padding:0 14px 14px}
 .meta{color:var(--mute);font-size:14px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:12px 0 0}
@@ -106,8 +110,10 @@ details.far .list{margin-top:6px}
 .day.rough{border-style:dashed;opacity:.8}
 .day .best.rgh{background:var(--mute)}
 .day .sp{font-size:11px;color:var(--mute);white-space:nowrap;margin-top:2px}
-.ln .sw{font-size:13px;color:var(--mute)}
-.ln .sw i{font-style:normal;color:var(--ink);opacity:.75}
+.ln>.sw{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.sw em{font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;line-height:1.6}
+.sw .cs{background:rgba(59,130,214,.16);background:color-mix(in srgb,var(--snow) 18%,transparent);color:var(--snow)}
+.sw .cw{background:rgba(245,180,0,.16);color:var(--sunfg)}
 .day .sn small{display:block;font-size:11px;font-weight:500;color:var(--mute);line-height:1.2}
 .day .ic{font-size:20px;line-height:1.1;margin-top:2px}
 .day .hl{display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.15}
@@ -721,7 +727,7 @@ function row(x, open, pick){
     m.base != null ? `${r0(m.base)}" base` : null, `${skyIcon(m)} ${sky(m)}`, hm(s.drive)].filter(Boolean).join(' · ');
   return `<details class="row${pick ? ' pick' : ''}" data-i="${state.rows.indexOf(x)}"${open ? ' open' : ''}><summary>
     <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
-    <span class="ln"><b>${esc(s.name)}${pick ? ' <em class="pk">Pick</em>' : ''}</b><span>${esc(line)}</span><span class="sw"><i>Snow</i> ${x.snow} <i>Weather</i> ${x.wx}</span></span></summary>
+    <span class="ln"><b>${esc(s.name)}${pick ? ' <em class="pk">Pick</em>' : ''}</b><span>${esc(line)}</span><span class="sw"><em class="cs">❄ Snow ${x.snow}</em><em class="cw">☀ Weather ${x.wx}</em></span></span></summary>
     <div class="body">${open ? rowBody(x) : ''}</div></details>`;
 }
 
