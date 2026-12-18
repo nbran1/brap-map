@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where to sled</title>
-<meta name="claude:search" content="A snowmobile conditions ranker for Colorado riding areas. Pick a pow day with friends or a mellow trail day with kids, and it ranks spots by fresh snow, base depth, sun, wind, temperature, avalanche danger and drive time for each of the next seven days.">
+<meta name="claude:search" content="A snowmobile conditions ranker for Colorado riding areas. It opens on today's ranked spots for a pow day with friends or a mellow trail day with kids, with a seven-day calendar to check other days. Spots are ranked by fresh snow, base depth, sun, wind, temperature, avalanche danger and drive time for each of the next seven days.">
 <meta name="theme-color" content="#0c1724">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,19 +27,29 @@ header p{margin:4px 0 0;color:#9fb1c4;font-size:14px}
 .modes button{flex:1;min-height:52px;border:0;border-radius:12px 12px 0 0;background:#1a2d45;color:#c7d5e3;font-weight:600;padding:8px}
 .modes button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .modes small{display:block;font-weight:400;font-size:13px;opacity:.8}
-#hero{padding:22px 0 6px}
-#hero h2{font-size:clamp(30px,6vw,44px)}
-#hero h2 b{color:var(--acc)}
-#hero p{margin:6px 0 0;color:var(--mute)}
-#week{display:grid;gap:6px;margin:18px 0 0}
-.wk{display:grid;grid-template-columns:4.2em minmax(0,1fr) 2.4em;align-items:center;gap:10px;background:none;border:0;border-radius:10px;padding:6px 8px;text-align:left;min-height:44px}
-.wk:hover{background:var(--card)}
-.wk[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
-.wk .d{font-weight:600;line-height:1.1}.wk .d small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.wk .bar{position:relative;height:30px;border-radius:7px;background:var(--line);overflow:hidden}
-.wk .bar i{position:absolute;inset:0 auto 0 0;border-radius:7px}
-.wk .bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:#0c1724;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 16px)}
-.wk .n{font-family:"Barlow Condensed";font-size:22px;text-align:right}
+#pick{padding:22px 0 4px}
+#pick .when{margin:0 0 4px;font-weight:600;color:var(--acc)}
+#pick h2{font-size:clamp(32px,7vw,46px)}
+#pick p{margin:6px 0 0;color:var(--mute)}
+#pick button{background:none;border:0;padding:0;color:var(--acc2);text-decoration:underline;font-weight:600;min-height:32px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;min-height:44px;position:relative}
+.day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);border-color:var(--acc)}
+.day .dw{font-size:13px;color:var(--mute)}
+.day .dn{font-family:"Barlow Condensed";font-size:22px;line-height:1}
+.day .sc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#0c1724;margin:4px 0 2px}
+.day .sp{font-size:12px;line-height:1.15;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.day .best{position:absolute;top:-9px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:0 5px}
+details.row{background:var(--card);border:1px solid var(--line);border-radius:14px}
+details.row summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:56px}
+details.row summary::-webkit-details-marker{display:none}
+details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
+details.row[open] summary::after{content:"–"}
+details.row .mini{width:44px;height:44px;font-size:22px;border-radius:10px}
+details.row .ln b{display:block}
+details.row .ln span{font-size:14px;color:var(--mute)}
+details.row .spot{border:0;padding:0 14px 14px;background:none}
+details.row summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:14px}
 h3.sec{font-size:26px;margin:30px 0 4px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 #list{display:grid;gap:12px;padding-bottom:10px}
@@ -64,7 +74,6 @@ h3.sec{font-size:26px;margin:30px 0 4px}
 #status.err{color:light-dark(#9b2c05,#ffb38f)}
 footer{border-top:1px solid var(--line);margin:30px 0 0;padding:18px 0 40px;font-size:14px;color:var(--mute)}
 footer p{margin:0 0 8px;max-width:70ch}
-@media(prefers-reduced-motion:no-preference){.wk .bar i{transition:width .4s}}
 </style>
 </head>
 <body>
@@ -85,16 +94,19 @@ footer p{margin:0 0 8px;max-width:70ch}
 </header>
 
 <main class="wrap">
-  <section id="hero" aria-live="polite">
-    <h2>Checking the snow…</h2>
-    <p>Pulling forecasts, snowpack and avalanche danger for each spot.</p>
+  <section id="pick" aria-live="polite">
+    <p class="when" id="dayTitle">Today</p>
+    <h2 id="pickTitle">Checking the snow…</h2>
+    <p id="pickSub">Pulling forecasts, snowpack and avalanche danger for each spot.</p>
   </section>
-  <div id="week" role="group" aria-label="Pick a day"></div>
   <p id="status"></p>
-
-  <h3 class="sec" id="dayTitle">Ranked spots</h3>
+  <h3 class="sec">Ranked spots</h3>
   <p class="sub" id="daySub"></p>
   <div id="list"></div>
+
+  <h3 class="sec">Pick another day</h3>
+  <p class="sub">Each day shows its best spot's score. Tap a day to see its ranking.</p>
+  <div id="cal" role="group" aria-label="Pick a day"></div>
 
   <footer>
     <p><b>How it scores.</b> Guys day weighs new snow in the last 72 hours most, then base depth, sun, wind, snow quality (warm days mean heavy or crusty snow) and avalanche danger, with a light drive-time and weekend-crowd penalty. Kids day weighs base depth, temperature, wind and sun, and leans hard on short drives and groomed, kid-friendly trail systems.</p>
@@ -109,21 +121,21 @@ footer p{margin:0 0 8px;max-width:70ch}
 // drive: minutes from Aspen Park. kids/pow: 0-1 suitability. crowd: 0-1 how bad weekends get.
 // snotel: NRCS station triplet nearest the riding. elev: riding elevation in feet.
 const SPOTS = [
-  {id:'georgia', name:'Georgia Pass / Michigan Creek', lat:39.418, lon:-105.862, elev:10300, drive:55, kids:.6, pow:.35, crowd:.2, snotel:'937:CO:SNTL',
+  {id:'georgia', short:'Georgia', name:'Georgia Pass / Michigan Creek', lat:39.418, lon:-105.862, elev:10300, drive:55, kids:.6, pow:.35, crowd:.2, snotel:'937:CO:SNTL',
    note:'Closest real riding. Needs a big snow year; forest roads and some open terrain above treeline.'},
-  {id:'jones', name:'Jones Pass', lat:39.768, lon:-105.853, elev:11000, drive:65, kids:.3, pow:.95, crowd:.6, snotel:'970:CO:SNTL',
+  {id:'jones', short:'Jones', name:'Jones Pass', lat:39.768, lon:-105.853, elev:11000, drive:65, kids:.3, pow:.95, crowd:.6, snotel:'970:CO:SNTL',
    note:'Front Range pow stash off US-40. Steep avalanche terrain everywhere above the road.'},
-  {id:'peru', name:'Peru Creek / Montezuma', lat:39.597, lon:-105.865, elev:10600, drive:75, kids:.55, pow:.6, crowd:.4, snotel:'505:CO:SNTL',
+  {id:'peru', short:'Peru Ck', name:'Peru Creek / Montezuma', lat:39.597, lon:-105.865, elev:10600, drive:75, kids:.55, pow:.6, crowd:.4, snotel:'505:CO:SNTL',
    note:'Mellow packed road up the valley for kids; Saints John and Webster for bigger riding.'},
-  {id:'vail', name:'Vail Pass Rec Area', lat:39.530, lon:-106.217, elev:11000, drive:90, kids:1, pow:.8, crowd:1, snotel:'415:CO:SNTL',
+  {id:'vail', short:'Vail', name:'Vail Pass Rec Area', lat:39.530, lon:-106.217, elev:11000, drive:90, kids:1, pow:.8, crowd:1, snotel:'415:CO:SNTL',
    note:'Groomed Shrine Pass trails for kids, open bowls for pow. Fee area; packed on weekends.'},
-  {id:'grandlake', name:'Grand Lake trails', lat:40.255, lon:-105.860, elev:9200, drive:135, kids:.95, pow:.55, crowd:.5, snotel:'793:CO:SNTL',
+  {id:'grandlake', short:'Grand Lk', name:'Grand Lake trails', lat:40.255, lon:-105.860, elev:9200, drive:135, kids:.95, pow:.55, crowd:.5, snotel:'793:CO:SNTL',
    note:'130+ miles of groomed trail. Great family day, town lunch stop.'},
-  {id:'rabbit', name:'Rabbit Ears Pass (east)', lat:40.405, lon:-106.625, elev:9600, drive:165, kids:.8, pow:.75, crowd:.45, snotel:'709:CO:SNTL',
+  {id:'rabbit', short:'Rabbit Ears', name:'Rabbit Ears Pass (east)', lat:40.405, lon:-106.625, elev:9600, drive:165, kids:.8, pow:.75, crowd:.45, snotel:'709:CO:SNTL',
    note:'Motorized east side around Dumont Lake: rolling meadows, deep snow, gentle terrain.'},
-  {id:'cameron', name:'Cameron Pass (west side)', lat:40.530, lon:-105.930, elev:10200, drive:175, kids:.55, pow:.85, crowd:.4, snotel:'551:CO:SNTL',
+  {id:'cameron', short:'Cameron', name:'Cameron Pass (west side)', lat:40.530, lon:-105.930, elev:10200, drive:175, kids:.55, pow:.85, crowd:.4, snotel:'551:CO:SNTL',
    note:'Deep and consistent. Check COTREX for the motorized boundaries.'},
-  {id:'buffalo', name:'Buffalo Pass', lat:40.537, lon:-106.680, elev:10300, drive:180, kids:.3, pow:1, crowd:.5, snotel:'825:CO:SNTL',
+  {id:'buffalo', short:'Buffalo', name:'Buffalo Pass', lat:40.537, lon:-106.680, elev:10300, drive:180, kids:.3, pow:1, crowd:.5, snotel:'825:CO:SNTL',
    note:'The deepest snow in the state. Long day from home; worth it after a big storm.'},
 ];
 
@@ -322,24 +334,24 @@ function render(){
   if (!days.some(x => x.d === state.day)) state.day = 0;
 
   const best = days.reduce((a, b) => b.r[0].total > a.r[0].total ? b : a);
-  const bt = best.r[0];
-  $('hero').innerHTML = `<h2>${esc(dayName(bt.m.date, best.d))} at ${esc(bt.m.s.name)}: <b>${bt.total}</b></h2>
-    <p>Best ${state.mode === 'guys' ? 'pow day' : 'kids day'} this week. ${esc(summary(bt.m))}</p>`;
-
-  $('week').innerHTML = days.map(({d, r}) => {
-    const t = r[0];
-    return `<button class="wk" type="button" data-d="${d}" aria-pressed="${d === state.day}">
-      <span class="d">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}<small>${esc(short(t.m.date))}</small></span>
-      <span class="bar"><i style="width:${Math.max(t.total, 4)}%;background:${scoreColor(t.total)}"></i><span>${esc(t.m.s.name)}</span></span>
-      <span class="n">${t.total}</span></button>`;
-  }).join('');
-
   const cur = days.find(x => x.d === state.day);
-  const date = cur.r[0].m.date;
+  const top = cur.r[0], date = top.m.date;
   $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}`;
-  $('daySub').textContent = (cur.r[0].m.busy ? 'Weekend or holiday, so crowded spots lose points. ' : 'Weekday, so busy spots are fair game. ')
+  $('pickTitle').textContent = top.total >= 40 ? `Go to ${top.m.s.name}` : `Rough day. Best bet: ${top.m.s.name}`;
+  const better = best.d !== state.day && best.r[0].total - top.total >= 10 ? best : null;
+  $('pickSub').innerHTML = `Score ${top.total}/100. ${esc(summary(top.m))}`
+    + (better ? ` <button type="button" data-d="${better.d}">${esc(dayName(better.r[0].m.date, better.d))} looks better (${better.r[0].total})</button>` : '');
+  $('daySub').textContent = (top.m.busy ? 'Weekend or holiday, so crowded spots lose points. ' : 'Weekday, so busy spots are fair game. ')
     + (state.day > 0 ? 'Avalanche ratings shown are today\'s.' : '');
-  $('list').innerHTML = cur.r.map(card).join('');
+  $('list').innerHTML = cur.r.map((x, i) => row(x, i === 0)).join('');
+  $('cal').innerHTML = days.map(({d, r}) => {
+    const t = r[0];
+    return `<button class="day" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
+      ${d === best.d ? '<span class="best">Best</span>' : ''}
+      <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
+      <span class="dn">${t.m.date.getDate()}</span>
+      <span class="sc" style="background:${scoreColor(t.total)}">${t.total}</span></button>`;
+  }).join('');
   store.set('sled-ui', {mode: state.mode});
 }
 
@@ -353,15 +365,20 @@ function summary(m){
   return bits.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
 }
 
+function row(x, open){
+  const m = x.m, s = m.s;
+  const line = [m.storm >= 1 ? `${r0(m.storm)}" new` : null, m.base != null ? `${r0(m.base)}" base` : null, sky(m), `${Math.floor(s.drive/60)}h ${pad(s.drive%60)}m`].filter(Boolean).join(' · ');
+  return `<details class="row"${open ? ' open' : ''}><summary>
+    <span class="score mini" style="background:${scoreColor(x.total)}">${x.total}</span>
+    <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>${card(x)}</details>`;
+}
+
 function card({m, total, flags}){
   const s = m.s, a = m.avy, av = a?.level ? AVY[a.level] : null;
   const fig = (v, l) => `<div class="fig"><b>${v}</b><span>${l}</span></div>`;
   const avyTxt = av ? `<span class="avy" style="background:${av[1]};${a.level === 5 ? 'color:#fff' : ''}">${av[0]}</span>` : '–';
   return `<article class="spot">
-    <div class="hd">
-      <div class="score" style="background:${scoreColor(total)}">${total}<small>${scoreWord(total)}</small></div>
-      <div><h4>${esc(s.name)}</h4><div class="meta">~${Math.floor(s.drive/60)}h ${pad(s.drive%60)}m drive · ${esc(s.elev.toLocaleString())} ft · ${esc(s.note)}</div></div>
-    </div>
+    <div class="meta">${esc(scoreWord(total))} · ~${Math.floor(s.drive/60)}h ${pad(s.drive%60)}m drive · ${esc(s.elev.toLocaleString())} ft. ${esc(s.note)}</div>
     <div class="figs">
       ${fig(r0(m.storm) + '"', '72 hr new')}
       ${fig(m.base == null ? '–' : r0(m.base) + '"', 'Base (' + m.src + ')')}
@@ -385,7 +402,9 @@ function card({m, total, flags}){
 $('m-guys').addEventListener('click', () => { state.mode = 'guys'; render(); });
 $('m-kids').addEventListener('click', () => { state.mode = 'kids'; render(); });
 $('refresh').addEventListener('click', load);
-$('week').addEventListener('click', e => { const b = e.target.closest('.wk'); if (b) { state.day = +b.dataset.d; render(); } });
+const pickDay = e => { const b = e.target.closest('button[data-d]'); if (b) { state.day = +b.dataset.d; render(); $('pick').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } };
+$('cal').addEventListener('click', pickDay);
+$('pickSub').addEventListener('click', pickDay);
 addEventListener('claude:export', e => {
   const r = state.wx ? rank(state.day) : [];
   e.detail?.setRows?.('#list', r.map(x => ({Spot: x.m.s.name, Score: x.total, '72 hr new (in)': r0(x.m.storm), 'Base (in)': r0(x.m.base), Sky: sky(x.m), High: r0(x.m.hi), 'Gusts (mph)': r0(x.m.gust), 'Avy': x.m.avy?.level ? AVY[x.m.avy.level][0] : '', Notes: x.flags.map(f => f[1]).join('; ')})));
