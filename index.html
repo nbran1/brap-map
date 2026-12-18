@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where to sled</title>
-<meta name="claude:search" content="A snowmobile conditions ranker for Colorado riding areas. It opens on today's ranked spots for a pow day with friends or a mellow trail day with kids, with a seven-day calendar to check other days. Spots are ranked by fresh snow, base depth, sun, wind, temperature, avalanche danger and drive time for each of the next seven days.">
+<meta name="claude:search" content="A snowmobile conditions app for Colorado and southern Wyoming riding zones. It opens on today's best day-trip spots for an off-trail pow day or a kids trail day, flags farther zones only when they are worth the drive, and has a seven-day calendar plus a page per zone with snowfall history, forecast and snowpack.">
 <meta name="theme-color" content="#0c1724">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f7fa,#0c1724);--card:light-dark(#fff,#13233a);--ink:light-dark(#0c1724,#eef4f8);--mute:light-dark(#53657a,#9fb1c4);--line:light-dark(#dbe4ec,#22364f);--acc:#ff5a1f;--acc2:light-dark(#1d5fa8,#7fb6ff)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f7fa,#0c1724);--card:light-dark(#fff,#13233a);--ink:light-dark(#0c1724,#eef4f8);--mute:light-dark(#53657a,#9fb1c4);--line:light-dark(#dbe4ec,#22364f);--acc:#ff5a1f;--acc2:light-dark(#1d5fa8,#7fb6ff);--snow:light-dark(#3b82d6,#7fb6ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 a{color:var(--acc2)}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 header{background:#0c1724;color:#eef4f8;padding:20px 0 0}
 header .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -28,38 +28,26 @@ header p{margin:4px 0 0;color:#9fb1c4;font-size:14px}
 .modes button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .modes small{display:block;font-weight:400;font-size:13px;opacity:.8}
 #pick{padding:22px 0 4px}
-#pick .when{margin:0 0 4px;font-weight:600;color:var(--acc)}
+.when{margin:0 0 4px;font-weight:600;color:var(--acc)}
 #pick h2{font-size:clamp(32px,7vw,46px)}
 #pick p{margin:6px 0 0;color:var(--mute)}
-#pick button{background:none;border:0;padding:0;color:var(--acc2);text-decoration:underline;font-weight:600;min-height:32px}
-#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;min-height:44px;position:relative}
-.day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);border-color:var(--acc)}
-.day .dw{font-size:13px;color:var(--mute)}
-.day .dn{font-family:"Barlow Condensed";font-size:22px;line-height:1}
-.day .sc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#0c1724;margin:4px 0 2px}
-.day .sp{font-size:12px;line-height:1.15;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
-.day .best{position:absolute;top:-9px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:0 5px}
+.lnk{background:none;border:0;padding:0;color:var(--acc2);text-decoration:underline;font-weight:600;min-height:32px;text-align:left}
+#status{font-size:14px;color:var(--mute);margin:8px 0 0}
+#status.err{color:light-dark(#9b2c05,#ffb38f)}
+h3.sec{font-size:26px;margin:28px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.list{display:grid;gap:10px}
 details.row{background:var(--card);border:1px solid var(--line);border-radius:14px}
-details.row summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:56px}
+details.row summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:58px}
 details.row summary::-webkit-details-marker{display:none}
 details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
 details.row[open] summary::after{content:"–"}
-details.row .mini{width:44px;height:44px;font-size:22px;border-radius:10px}
-details.row .ln b{display:block}
-details.row .ln span{font-size:14px;color:var(--mute)}
-details.row .spot{border:0;padding:0 14px 14px;background:none}
-details.row summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:14px}
-h3.sec{font-size:26px;margin:30px 0 4px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
-#list{display:grid;gap:12px;padding-bottom:10px}
-.spot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.spot .hd{display:flex;gap:12px;align-items:flex-start}
-.score{flex:none;width:62px;height:62px;border-radius:12px;display:grid;place-items:center;color:#0c1724;font-family:"Barlow Condensed";font-size:30px;line-height:1}
-.score small{display:block;font:600 11px Barlow;text-align:center}
-.spot h4{margin:0;font-size:19px}
-.spot .meta{color:var(--mute);font-size:14px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:12px 0 0}
+.score{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;color:#0c1724;font-family:"Barlow Condensed";font-size:23px;line-height:1}
+.ln b{display:block}
+.ln span{font-size:14px;color:var(--mute)}
+.body{padding:0 14px 14px}
+.meta{color:var(--mute);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:12px 0 0}
 .fig{background:var(--bg);border-radius:10px;padding:8px 10px}
 .fig b{display:block;font-family:"Barlow Condensed";font-size:22px;line-height:1.1}
 .fig span{font-size:13px;color:var(--mute)}
@@ -68,12 +56,38 @@ h3.sec{font-size:26px;margin:30px 0 4px}
 .flags li.warn{background:light-dark(#ffe3d6,#4a2414);color:light-dark(#8a2a05,#ffc2a8)}
 .flags li.good{background:light-dark(#dff3e6,#163a26);color:light-dark(#145a2c,#a6e7bd)}
 .links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:14px}
-.links a{min-height:32px;display:inline-flex;align-items:center}
+.links a,.links button{min-height:36px;display:inline-flex;align-items:center}
 .avy{display:inline-block;padding:0 8px;border-radius:6px;font-weight:600;color:#0c1724}
-#status{font-size:14px;color:var(--mute);margin:10px 0 0}
-#status.err{color:light-dark(#9b2c05,#ffb38f)}
+details.far{margin:12px 0 0}
+details.far>summary{cursor:pointer;color:var(--acc2);font-weight:600;min-height:44px;display:flex;align-items:center}
+details.far .list{margin-top:6px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding-top:10px}
+.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;min-height:44px;position:relative}
+.day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);border-color:var(--acc)}
+.day .dw{font-size:13px;color:var(--mute)}
+.day .dn{font-family:"Barlow Condensed";font-size:22px;line-height:1}
+.day .sc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#0c1724;margin:4px 0 0}
+.day .sn{font-size:12px;color:var(--snow);font-weight:600;min-height:18px}
+.day .best{position:absolute;top:-9px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:0 5px}
+#zone{padding:18px 0 0}
+#zone h2{font-size:clamp(32px,7vw,46px);margin:6px 0 4px}
+.back{background:none;border:0;padding:0;color:var(--acc2);font-weight:600;min-height:44px}
+.chart{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;align-items:end;height:170px;margin:10px 0 0;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px}
+.col i{display:block;width:70%;background:var(--snow);border-radius:4px 4px 0 0;min-height:2px}
+.col.past i{opacity:.45}
+.col.now i{background:var(--acc)}
+.col b{font-weight:600;margin-bottom:2px}
+.xl{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+.spark{width:100%;height:90px;display:block;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+.scroll{overflow-x:auto}
 footer{border-top:1px solid var(--line);margin:30px 0 0;padding:18px 0 40px;font-size:14px;color:var(--mute)}
 footer p{margin:0 0 8px;max-width:70ch}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -87,65 +101,86 @@ footer p{margin:0 0 8px;max-width:70ch}
       <button id="refresh" type="button">Refresh</button>
     </div>
     <div class="modes" role="group" aria-label="Kind of day">
-      <button id="m-guys" type="button" aria-pressed="true">Guys day<small>Off-trail pow</small></button>
-      <button id="m-kids" type="button" aria-pressed="false">Kids day<small>Groomed trails, chill</small></button>
+      <button id="m-pow" type="button" aria-pressed="true">Off-trail<small>Pow day with the guys</small></button>
+      <button id="m-kids" type="button" aria-pressed="false">Kids day<small>Groomed trails, warm</small></button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <section id="pick" aria-live="polite">
-    <p class="when" id="dayTitle">Today</p>
-    <h2 id="pickTitle">Checking the snow…</h2>
-    <p id="pickSub">Pulling forecasts, snowpack and avalanche danger for each spot.</p>
-  </section>
-  <p id="status"></p>
-  <h3 class="sec">Ranked spots</h3>
-  <p class="sub" id="daySub"></p>
-  <div id="list"></div>
+  <div id="home">
+    <section id="pick" aria-live="polite">
+      <p class="when" id="dayTitle">Today</p>
+      <h2 id="pickTitle">Checking the snow…</h2>
+      <p id="pickSub">Pulling forecasts, snowpack and avalanche danger for every zone.</p>
+    </section>
+    <p id="status"></p>
 
-  <h3 class="sec">Pick another day</h3>
-  <p class="sub">Each day shows its best spot's score. Tap a day to see its ranking.</p>
-  <div id="cal" role="group" aria-label="Pick a day"></div>
+    <h3 class="sec">Day trips, under 2 hours</h3>
+    <p class="sub" id="daySub"></p>
+    <div class="list" id="close"></div>
+
+    <div id="worthWrap" hidden>
+      <h3 class="sec">Worth the long drive</h3>
+      <p class="sub">2 to 4 hours away, but at least 15 points better than the best day trip.</p>
+      <div class="list" id="worth"></div>
+    </div>
+    <details class="far" id="farWrap"><summary id="farSum">Farther zones, 2 to 4 hours</summary><div class="list" id="far"></div></details>
+
+    <h3 class="sec">Pick another day</h3>
+    <p class="sub">Each day shows the best day-trip score and the most new snow at any zone.</p>
+    <div id="cal" role="group" aria-label="Pick a day"></div>
+  </div>
+
+  <section id="zone" hidden aria-live="polite"></section>
 
   <footer>
-    <p><b>How it scores.</b> Guys day weighs new snow in the last 72 hours most, then base depth, sun, wind, snow quality (warm days mean heavy or crusty snow) and avalanche danger, with a light drive-time and weekend-crowd penalty. Kids day weighs base depth, temperature, wind and sun, and leans hard on short drives and groomed, kid-friendly trail systems.</p>
-    <p><b>Data.</b> Forecasts from Open-Meteo (downscaled to each spot's elevation). Base depth from the nearest NRCS SNOTEL station when it answers, otherwise the forecast model. Avalanche danger is today's CAIC rating via avalanche.org; future days reuse today's rating, so check the CAIC forecast the night before. OpenSnow has no public data feed, so each spot links to it instead. COTREX links show motorized boundaries.</p>
-    <p><b>Not a safety tool.</b> Read the full CAIC forecast, carry beacon, shovel and probe, and know where the wilderness and non-motorized boundaries are.</p>
+    <p><b>Off-trail score.</b> Fresh snow (45 points, last 3 days, newest counts most), snow quality (35: cold, no warm-up and no big wind since the storm) and the riding day itself (20: sun and calm). Then base depth caps it: under 24" off-trail is rocks and stumps, 36" or more is full credit.</p>
+    <p><b>Kids score.</b> How cold it feels on a moving sled (50 points, wind chill at riding speed plus the wind), sun (25) and calm (25), capped by base depth for the groomers (18" or more is full credit).</p>
+    <p><b>Not in the score.</b> Drive time, avalanche danger and crowds are shown as flags. Day trips under 2 hours always come first, and closer zones win close calls. At High or Extreme avalanche danger, zones without real low-angle riding drop to the bottom.</p>
+    <p><b>Data.</b> Open-Meteo forecasts at each zone's riding elevation, measured snow depth from the nearest NRCS SNOTEL station, and today's CAIC danger via avalanche.org (Wyoming zones have no avalanche center). Drive times from Aspen Park are estimates. OpenSnow has no public feed, so each zone links to it.</p>
+    <p><b>Not a safety tool.</b> Read the full CAIC forecast, carry beacon, shovel and probe, and check COTREX for motorized and wilderness boundaries.</p>
   </footer>
 </main>
 
 <script>
 {
-// ---------- Spots: edit these to taste ----------
-// drive: minutes from Aspen Park. kids/pow: 0-1 suitability. crowd: 0-1 how bad weekends get.
-// snotel: NRCS station triplet nearest the riding. elev: riding elevation in feet.
+// ---------- Zones: edit to taste ----------
+// drive: minutes from Aspen Park. kids/pow/crowd: 0-1. low: has real low-angle riding for high avalanche days.
+// snotel: nearest NRCS station. elev: typical riding elevation (ft).
+const Z = (id, name, lat, lon, elev, drive, kids, pow, crowd, low, snotel, note, extra = {}) => ({id, name, lat, lon, elev, drive, kids, pow, crowd, low, snotel, note, ...extra});
 const SPOTS = [
-  {id:'georgia', short:'Georgia', name:'Georgia Pass / Michigan Creek', lat:39.418, lon:-105.862, elev:10300, drive:55, kids:.6, pow:.35, crowd:.2, snotel:'937:CO:SNTL',
-   note:'Closest real riding. Needs a big snow year; forest roads and some open terrain above treeline.'},
-  {id:'jones', short:'Jones', name:'Jones Pass', lat:39.768, lon:-105.853, elev:11000, drive:65, kids:.3, pow:.95, crowd:.6, snotel:'970:CO:SNTL',
-   note:'Front Range pow stash off US-40. Steep avalanche terrain everywhere above the road.'},
-  {id:'peru', short:'Peru Ck', name:'Peru Creek / Montezuma', lat:39.597, lon:-105.865, elev:10600, drive:75, kids:.55, pow:.6, crowd:.4, snotel:'505:CO:SNTL',
-   note:'Mellow packed road up the valley for kids; Saints John and Webster for bigger riding.'},
-  {id:'vail', short:'Vail', name:'Vail Pass Rec Area', lat:39.530, lon:-106.217, elev:11000, drive:90, kids:1, pow:.8, crowd:1, snotel:'415:CO:SNTL',
-   note:'Groomed Shrine Pass trails for kids, open bowls for pow. Fee area; packed on weekends.'},
-  {id:'grandlake', short:'Grand Lk', name:'Grand Lake trails', lat:40.255, lon:-105.860, elev:9200, drive:135, kids:.95, pow:.55, crowd:.5, snotel:'793:CO:SNTL',
-   note:'130+ miles of groomed trail. Great family day, town lunch stop.'},
-  {id:'rabbit', short:'Rabbit Ears', name:'Rabbit Ears Pass (east)', lat:40.405, lon:-106.625, elev:9600, drive:165, kids:.8, pow:.75, crowd:.45, snotel:'709:CO:SNTL',
-   note:'Motorized east side around Dumont Lake: rolling meadows, deep snow, gentle terrain.'},
-  {id:'cameron', short:'Cameron', name:'Cameron Pass (west side)', lat:40.530, lon:-105.930, elev:10200, drive:175, kids:.55, pow:.85, crowd:.4, snotel:'551:CO:SNTL',
-   note:'Deep and consistent. Check COTREX for the motorized boundaries.'},
-  {id:'buffalo', short:'Buffalo', name:'Buffalo Pass', lat:40.537, lon:-106.680, elev:10300, drive:180, kids:.3, pow:1, crowd:.5, snotel:'825:CO:SNTL',
-   note:'The deepest snow in the state. Long day from home; worth it after a big storm.'},
+  Z('georgia','Georgia Pass / Michigan Creek',39.418,-105.862,10300,55,.6,.35,.2,true,'937:CO:SNTL','Closest riding to home. Forest roads and meadows up from Jefferson; needs a good snow year.'),
+  Z('jones','Jones Pass',39.768,-105.853,11000,65,.3,.95,.6,false,'970:CO:SNTL','Front Range pow off US-40. Steep avalanche terrain above the road almost everywhere.'),
+  Z('rollins','Rollins Pass (east)',39.902,-105.645,10500,75,.5,.45,.3,true,'564:CO:SNTL','Old railroad grade climbing toward the Divide from East Portal. Mellow grade, often wind-scoured up high.'),
+  Z('peru','Peru Creek / Montezuma',39.597,-105.865,10600,75,.55,.6,.4,true,'505:CO:SNTL','Mellow packed road up the valley; Saints John and Webster Pass for bigger riding.'),
+  Z('vail','Vail Pass Rec Area',39.530,-106.217,11000,90,1,.8,1,true,'415:CO:SNTL','Groomed Shrine Pass trails for kids, open bowls for pow. Fee area; the lot fills early on weekends.'),
+  Z('leadville','Leadville / Turquoise Lake',39.270,-106.400,10500,110,.75,.55,.3,true,'547:CO:SNTL','Groomed loops around Turquoise Lake and up the Hagerman Pass road. High and cold.'),
+  Z('grandlake','Grand Lake trails',40.255,-105.860,9200,135,.95,.55,.5,true,'793:CO:SNTL','130+ miles of groomed trail. Great family day with a lunch stop in town.'),
+  Z('redfeather','Red Feather Lakes',40.800,-105.700,9000,135,.65,.25,.2,true,'438:CO:SNTL','Rolling forest trails northwest of Fort Collins. Lower snow; best after storms from the east.'),
+  Z('cottonwood','Cottonwood Pass (Buena Vista)',38.820,-106.320,10000,140,.5,.6,.3,true,'1100:CO:SNTL','Closed highway from the winter gate up to the pass, with bowls off the top.'),
+  Z('willow','Willow Creek Pass',40.350,-106.090,9800,150,.7,.6,.25,true,'869:CO:SNTL','Groomed trails off Hwy 125 north of Granby. Quiet, with good snow for its elevation.'),
+  Z('stelmo','St. Elmo / Tincup',38.704,-106.345,10600,155,.6,.7,.5,true,'1100:CO:SNTL','Ghost town staging. Packed road to Tincup; big terrain on Tincup and Hancock passes.'),
+  Z('gore','Gore Pass / Lynx Pass',40.120,-106.540,9500,165,.75,.55,.2,true,'607:CO:SNTL','Big network of groomed forest roads west of Kremmling. Gentle and uncrowded.'),
+  Z('rabbit','Rabbit Ears Pass (east)',40.405,-106.625,9600,165,.8,.75,.45,true,'709:CO:SNTL','Motorized east side around Dumont Lake: rolling meadows, deep snow, gentle terrain.'),
+  Z('monarch','Old Monarch / Marshall Pass',38.497,-106.325,11000,170,.5,.7,.35,true,'701:CO:SNTL','Old Monarch Pass road and Marshall Pass. High, open terrain along the Divide.'),
+  Z('cameron','Cameron Pass (west side)',40.530,-105.930,10200,175,.55,.85,.4,true,'551:CO:SNTL','Deep and consistent. Check COTREX for the motorized boundaries.'),
+  Z('buffalo','Buffalo Pass',40.537,-106.680,10300,180,.3,1,.5,true,'825:CO:SNTL','The deepest snow in Colorado. Big day from home; worth it after a storm.'),
+  Z('snowy','Snowy Range (WY)',41.330,-106.200,10000,195,.8,.75,.3,true,'367:WY:SNTL','200+ miles of groomed trail west of Laramie. Needs a Wyoming trail permit.',{wy:true}),
+  Z('columbine','North Routt / Columbine',40.860,-106.970,8800,225,.7,.8,.3,true,'467:CO:SNTL','Deep, consistent snow around Hahns Peak up to the Wyoming line.'),
+  Z('battle','Battle Pass (WY)',41.160,-107.180,9900,230,.6,.85,.2,true,'673:WY:SNTL','Sierra Madre riding near Encampment. Wyoming permit needed; no avalanche center.',{wy:true}),
 ];
+const DAYTRIP = 120, WORTH = 15;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = x => Math.max(0, Math.min(1, x));
+const lerp = (x, a, b) => clamp((x - a) / (b - a));
 const pad = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const r0 = x => x == null || isNaN(x) ? '–' : Math.round(x);
+const hm = m => `${Math.floor(m/60)}h ${pad(m%60)}m`;
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -156,7 +191,7 @@ const scoreColor = s => s >= 80 ? '#3fd07a' : s >= 60 ? '#a8e05f' : s >= 40 ? '#
 const scoreWord = s => s >= 80 ? 'Send it' : s >= 60 ? 'Good' : s >= 40 ? 'Meh' : 'Skip';
 
 const saved = store.get('sled-ui') || {};
-const state = {mode: saved.mode === 'kids' ? 'kids' : 'guys', day: 0, wx: null, t0: 3, avy: {}, snotel: {}, at: null, notes: []};
+const state = {mode: saved.mode === 'kids' ? 'kids' : 'pow', day: new Date().getHours() >= 17 ? 1 : 0, wx: null, t0: 3, avy: {}, snotel: {}, at: null, notes: [], hist: {}};
 
 // ---------- Data ----------
 async function getWeather(){
@@ -164,7 +199,7 @@ async function getWeather(){
     latitude: SPOTS.map(s => s.lat).join(','),
     longitude: SPOTS.map(s => s.lon).join(','),
     elevation: SPOTS.map(s => Math.round(s.elev * 0.3048)).join(','),
-    daily: 'snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,wind_speed_10m_max,sunshine_duration,daylight_duration,weather_code',
+    daily: 'snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,wind_speed_10m_max,sunshine_duration,daylight_duration',
     hourly: 'snow_depth',
     past_days: 3, forecast_days: 8, timezone: 'America/Denver',
     temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', precipitation_unit: 'inch'
@@ -175,16 +210,18 @@ async function getWeather(){
   return Array.isArray(j) ? j : [j];
 }
 
-async function getSnotel(){
-  const end = new Date(), beg = new Date(Date.now() - 3*864e5);
-  const p = new URLSearchParams({stationTriplets: SPOTS.map(s => s.snotel).join(','), elements: 'SNWD', duration: 'DAILY', beginDate: ymd(beg), endDate: ymd(end)});
+async function snotelData(triplets, days){
+  const end = new Date(), beg = new Date(Date.now() - days*864e5);
+  const p = new URLSearchParams({stationTriplets: triplets.join(','), elements: 'SNWD', duration: 'DAILY', beginDate: ymd(beg), endDate: ymd(end)});
   const r = await fetch('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + p);
   if (!r.ok) throw new Error('snotel ' + r.status);
   const out = {};
-  for (const st of await r.json()) {
-    const vals = (st.data || []).flatMap(d => d.values || []).filter(v => v.value != null);
-    if (vals.length) out[st.stationTriplet] = {depth: vals[vals.length-1].value, date: vals[vals.length-1].date};
-  }
+  for (const st of await r.json()) out[st.stationTriplet] = (st.data || []).flatMap(d => d.values || []).filter(v => v.value != null);
+  return out;
+}
+async function getSnotel(){
+  const raw = await snotelData([...new Set(SPOTS.map(s => s.snotel))], 3), out = {};
+  for (const [k, v] of Object.entries(raw)) if (v.length) out[k] = {depth: v[v.length-1].value, date: v[v.length-1].date};
   return out;
 }
 
@@ -208,9 +245,8 @@ async function getAvy(){
   for (const s of SPOTS) {
     const f = (fc.features || []).find(f => inGeom([s.lon, s.lat], f.geometry));
     if (f) {
-      const pr = f.properties || {};
-      const lvl = Number(pr.danger_level);
-      out[s.id] = {level: lvl >= 1 && lvl <= 5 ? lvl : null, zone: pr.name || '', link: pr.link || 'https://avalanche.state.co.us/'};
+      const lvl = Number(f.properties?.danger_level);
+      out[s.id] = {level: lvl >= 1 && lvl <= 5 ? lvl : null, link: f.properties?.link || 'https://avalanche.state.co.us/'};
     }
   }
   return out;
@@ -219,34 +255,35 @@ async function getAvy(){
 async function load(){
   $('status').className = ''; $('status').textContent = 'Updating…';
   const notes = [];
-  const [wx, sn, av] = await Promise.allSettled([getWeather(), getSnotel(), getAvy()]);
-  if (wx.status === 'fulfilled') { state.wx = wx.value; state.at = Date.now(); }
-  else notes.push('Forecast did not load' + (state.wx ? ', showing the last saved one' : ''));
-  if (sn.status === 'fulfilled') state.snotel = sn.value; else notes.push('SNOTEL did not answer, base depth is from the model');
-  if (av.status === 'fulfilled') state.avy = av.value; else notes.push('Avalanche ratings did not load, check CAIC');
+  // Re-render as each feed lands, so the page fills in without waiting on the slowest one
+  const step = (p, ok, fail) => p.then(v => { ok(v); if (state.wx) route(); }, () => notes.push(fail));
+  await Promise.all([
+    step(getWeather(), v => { state.wx = v; state.at = Date.now(); setT0(); }, 'Forecast did not load' + (state.wx ? ', showing the last saved one' : '')),
+    step(getSnotel(), v => { state.snotel = v; }, 'SNOTEL did not answer, base depth is from the model'),
+    step(getAvy(), v => { state.avy = v; }, 'Avalanche ratings did not load, check CAIC'),
+  ]);
   state.notes = notes;
-  if (state.wx) {
-    const today = ymd(new Date());
-    const i = state.wx[0].daily.time.indexOf(today);
-    state.t0 = i >= 0 ? i : 3;
-    store.set('sled-cache', {wx: state.wx, snotel: state.snotel, avy: state.avy, at: state.at});
-  }
-  render();
+  if (state.wx) store.set('sled-cache2', {wx: state.wx, snotel: state.snotel, avy: state.avy, at: state.at});
+  route();
 }
+function setT0(){ const i = state.wx[0].daily.time.indexOf(ymd(new Date())); state.t0 = i >= 0 ? i : 3; }
 
 // ---------- Scoring ----------
 function busy(date){
   const dow = date.getDay(), m = date.getMonth(), d = date.getDate();
   return dow === 0 || dow === 6 || (m === 11 && d >= 20) || (m === 0 && d <= 4);
 }
+const windChill = (t, v) => v < 3 || t > 50 ? t : 35.74 + 0.6215*t - 35.75*v**0.16 + 0.4275*t*v**0.16;
 
 function metrics(i, d){
   const w = state.wx?.[i]; if (!w) return null;
   const D = w.daily, k = state.t0 + d, s = SPOTS[i];
-  if (k >= D.time.length) return null;
+  if (k >= D.time.length || k < 3) return null;
   const sn = j => Math.max(0, D.snowfall_sum?.[j] ?? 0);
+  const at = (a, j) => a?.[j] ?? null;
   const dayOf = sn(k);
-  const storm = sn(k-1) + sn(k-2) + sn(k-3) + 0.5 * dayOf;
+  const storm = sn(k-1) + 0.85*sn(k-2) + 0.7*sn(k-3) + 0.5*dayOf;
+  const raw72 = sn(k-1) + sn(k-2) + sn(k-3);
   let base = null, src = 'model';
   const st = state.snotel[s.snotel];
   if (st && st.depth != null) {
@@ -254,168 +291,260 @@ function metrics(i, d){
     base = st.depth + add; src = 'SNOTEL';
   } else if (w.hourly?.snow_depth) {
     const h = w.hourly.time.indexOf(D.time[k] + 'T09:00');
-    const v = w.hourly.snow_depth[h];
-    const u = w.hourly_units?.snow_depth || 'm';
+    const v = w.hourly.snow_depth[h], u = w.hourly_units?.snow_depth || 'm';
     if (v != null) base = v * (u === 'ft' ? 12 : u === 'cm' ? 0.3937 : 39.37);
   }
-  const hi = D.temperature_2m_max[k], lo = D.temperature_2m_min[k];
-  const gust = D.wind_gusts_10m_max?.[k] ?? D.wind_speed_10m_max?.[k] ?? 0;
+  const hi = at(D.temperature_2m_max, k), lo = at(D.temperature_2m_min, k);
+  const gust = at(D.wind_gusts_10m_max, k) ?? 0, wind = at(D.wind_speed_10m_max, k) ?? 0;
   const sun = D.daylight_duration?.[k] ? clamp(D.sunshine_duration[k] / D.daylight_duration[k]) : 0.5;
-  const warmBefore = Math.max(D.temperature_2m_max[k-1] ?? -99, D.temperature_2m_max[k-2] ?? -99);
-  const avy = state.avy[s.id] || null;
+  const warmSince = Math.max(at(D.temperature_2m_max, k-1) ?? -99, at(D.temperature_2m_max, k-2) ?? -99);
+  const windSince = Math.max(at(D.wind_gusts_10m_max, k-1) ?? 0, at(D.wind_gusts_10m_max, k-2) ?? 0, gust);
   const date = parseYmd(D.time[k]);
-  return {s, date, dayOf, storm, base, src, hi, lo, gust, sun, warmBefore, avy, busy: busy(date)};
+  return {s, date, dayOf, storm, raw72, base, src, hi, lo, gust, wind, sun, warmSince, windSince, avy: state.avy[s.id] || null, busy: busy(date)};
+}
+
+function quality(m){
+  if (m.raw72 + m.dayOf < 1) return {q: m.hi <= 32 ? 0.5 : 0.35, word: 'Old snow'};
+  let q = m.hi <= 25 ? 1 : m.hi <= 32 ? 0.8 : m.hi <= 38 ? 0.55 : 0.35;
+  let word = q === 1 ? 'Cold smoke' : q >= 0.8 ? 'Soft' : 'Heavy';
+  if (m.warmSince > 36 && m.raw72 >= 1) { q *= 0.6; word = 'Crust risk'; }
+  if (m.windSince > 45) { q *= 0.55; word = 'Wind-affected'; }
+  else if (m.windSince > 35) { q *= 0.8; if (word === 'Cold smoke' || word === 'Soft') word = 'Some wind effect'; }
+  return {q, word};
 }
 
 function score(m, mode){
-  const s = m.s, flags = [];
-  const windQ = clamp(1 - (m.gust - 20) / 30);
-  const baseKnown = m.base != null;
-  const bluebird = m.storm >= 5 && m.sun >= 0.7 && m.dayOf < 1;
-  if (bluebird) flags.push(['good', 'Bluebird after a dump']);
-  if (m.gust > 40) flags.push(['warn', `Gusts ${r0(m.gust)} mph`]);
-  let total;
-  if (mode === 'guys') {
-    const fresh = Math.pow(clamp(m.storm / 18), 0.8);
-    const base = baseKnown ? clamp((m.base - 18) / 27) : 0.5;
-    let quality = m.hi <= 28 ? 1 : m.hi <= 34 ? 0.7 : 0.3;
-    if (m.storm >= 2 && m.warmBefore > 36) { quality *= 0.6; flags.push(['warn', 'Warm since the storm, may be crusty']); }
-    const sky = m.dayOf >= 3 ? 0.55 : m.sun;
-    total = 40*fresh + 15*base + 15*sky + 15*windQ + 15*quality;
-    total *= 0.5 + 0.5 * s.pow;
-    const lvl = m.avy?.level;
-    if (lvl === 3) { total -= 8; flags.push(['warn', 'Considerable avy danger, keep it under 30°']); }
-    if (lvl === 4) { total -= 30; flags.push(['warn', 'High avy danger, low angle only']); }
-    if (lvl === 5) { total -= 60; flags.push(['warn', 'Extreme avy danger, stay home']); }
-    total -= Math.max(0, m.s.drive - 60) / 60 * 6;
-    if (m.busy) { total -= s.crowd * 10; if (s.crowd >= .6) flags.push(['warn', 'Weekend or holiday crowds']); }
-    if (m.storm >= 10) flags.push(['good', `${r0(m.storm)}" in 72 hrs`]);
+  const s = m.s, flags = [], calm = lerp(50 - m.gust, 0, 30);
+  let total, extra = {};
+  if (mode === 'pow') {
+    const fresh = Math.pow(clamp(m.storm / 16), 0.8);
+    const {q, word} = quality(m);
+    const dayQ = (m.dayOf >= 3 ? 0.5 : m.sun) * 0.6 + calm * 0.4;
+    const b = m.base;
+    const baseF = b == null ? 0.7 : b < 18 ? 0.15 : b < 24 ? 0.3 : b < 36 ? 0.3 + 0.7 * (b - 24) / 12 : 1;
+    total = (45 * fresh + 35 * q + 20 * dayQ) * baseF;
+    extra = {word};
+    if (b != null && b < 24) flags.push(['warn', `Only ${r0(b)}" base, rocks and stumps off-trail`]);
+    if (m.storm >= 5 && m.sun >= 0.7 && m.dayOf < 1) flags.push(['good', 'Bluebird after a dump']);
+    if (m.raw72 >= 10) flags.push(['good', `${r0(m.raw72)}" in the last 3 days`]);
   } else {
-    const base = baseKnown ? clamp((m.base - 8) / 22) : 0.5;
-    const temp = m.hi < 5 ? 0.1 : m.hi < 15 ? 0.5 : m.hi <= 38 ? 1 : 0.6;
-    const snowing = clamp(1 - m.dayOf / 8);
-    total = 30*base + 25*temp + 20*windQ + 15*m.sun + 10*snowing;
-    total *= 0.4 + 0.6 * s.kids;
-    total -= Math.max(0, s.drive - 45) / 60 * 12;
-    if (m.busy) total -= s.crowd * 5;
-    if (m.hi < 10) flags.push(['warn', `High of only ${r0(m.hi)}°F, cold for little ones`]);
-    if (m.sun >= 0.7 && m.hi >= 15) flags.push(['good', 'Sunny and mild']);
+    const v = 22 + m.wind * 0.6;
+    const chill = windChill(m.hi, v);
+    const comfort = lerp(chill, -5, 25);
+    const b = m.base;
+    const baseF = b == null ? 0.8 : b < 8 ? 0.15 : b < 12 ? 0.4 : b < 18 ? 0.4 + 0.6 * (b - 12) / 6 : 1;
+    total = (50 * comfort + 25 * m.sun + 25 * calm) * baseF;
+    if (m.dayOf >= 3) { total *= 0.85; flags.push(['warn', 'Snowing hard, poor visibility']); }
+    extra = {chill};
+    if (chill < 5) flags.push(['warn', `Feels like ${r0(chill)}°F on the sled, cold for little ones`]);
+    else if (m.sun >= 0.7 && chill >= 15) flags.push(['good', 'Sunny and bearable']);
+    if (b != null && b < 12) flags.push(['warn', `Thin base for groomers, ${r0(b)}"`]);
   }
-  if (baseKnown && m.base < 18) flags.push(['warn', `Thin base, ${r0(m.base)}"`]);
+  if (m.gust > 40) flags.push(['warn', `Gusts to ${r0(m.gust)} mph`]);
+  const lvl = m.avy?.level;
+  if (lvl >= 3 && mode === 'pow') flags.push(['warn', `${AVY[lvl][0]} avalanche danger` + (lvl >= 4 ? (s.low ? ', low angle only' : ', few low-angle options') : ', keep it under 30°')]);
+  if (lvl >= 4 && mode === 'kids') flags.push(['warn', `${AVY[lvl][0]} avalanche danger, stay on groomed trails`]);
+  if (s.wy) flags.push(['', 'Wyoming permit, no avalanche center']);
+  if (m.busy && s.crowd >= 0.5) flags.push(['warn', s.crowd >= 0.9 ? 'Weekend: lot fills early, go at dawn' : 'Weekend crowds']);
+  if (mode === 'pow' && lvl >= 4 && !s.low) extra.demote = true;
   total = Math.round(Math.max(0, Math.min(100, total)));
-  return {total, flags};
+  return {total, flags, ...extra};
 }
 
+// Rank: higher score first, closer wins close calls, no-low-angle zones sink on high avalanche days
 function rank(d){
-  return SPOTS.map((s, i) => {
-    const m = metrics(i, d); if (!m) return null;
-    return {m, ...score(m, state.mode)};
-  }).filter(Boolean).sort((a, b) => b.total - a.total);
+  const all = SPOTS.map((s, i) => { const m = metrics(i, d); return m && {m, ...score(m, state.mode)}; }).filter(Boolean);
+  const key = x => (x.demote ? -1000 : 0) + x.total - x.m.s.drive / 60 * 3;
+  const sorted = all.sort((a, b) => key(b) - key(a));
+  const close = sorted.filter(x => x.m.s.drive <= DAYTRIP), farAll = sorted.filter(x => x.m.s.drive > DAYTRIP);
+  const bestClose = close[0]?.total ?? 0;
+  const worth = farAll.filter(x => !x.demote && x.total >= bestClose + WORTH && x.total >= 50);
+  return {close, worth, far: farAll.filter(x => !worth.includes(x)), all: sorted};
 }
 
-// ---------- Render ----------
+// ---------- Render: home ----------
 const dayName = (date, d) => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : date.toLocaleDateString('en-US', {weekday: 'long'});
 const short = date => date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
 const sky = m => m.dayOf >= 3 ? `Snowing, ${r0(m.dayOf)}"` : m.dayOf >= 1 ? 'Light snow' : m.sun >= 0.7 ? 'Sunny' : m.sun >= 0.4 ? 'Partly sunny' : 'Cloudy';
 
-function render(){
-  for (const md of ['guys', 'kids']) $('m-' + md).setAttribute('aria-pressed', state.mode === md);
+function header(){
+  for (const md of ['pow', 'kids']) $('m-' + md).setAttribute('aria-pressed', state.mode === md);
   if (state.at) {
     const t = new Date(state.at);
     $('asof').textContent = `From Aspen Park. Updated ${t.toLocaleDateString('en-US',{weekday:'short'})} ${t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}.`;
   }
   $('status').className = state.notes.length ? 'err' : '';
   $('status').textContent = state.notes.join('. ');
-  if (!state.wx) return;
-
-  const days = [];
-  for (let d = 0; d < 7; d++) { const r = rank(d); if (r.length) days.push({d, r}); }
-  if (!days.length) return;
-  if (!days.some(x => x.d === state.day)) state.day = 0;
-
-  const best = days.reduce((a, b) => b.r[0].total > a.r[0].total ? b : a);
-  const cur = days.find(x => x.d === state.day);
-  const top = cur.r[0], date = top.m.date;
-  $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}`;
-  $('pickTitle').textContent = top.total >= 40 ? `Go to ${top.m.s.name}` : `Rough day. Best bet: ${top.m.s.name}`;
-  const better = best.d !== state.day && best.r[0].total - top.total >= 10 ? best : null;
-  $('pickSub').innerHTML = `Score ${top.total}/100. ${esc(summary(top.m))}`
-    + (better ? ` <button type="button" data-d="${better.d}">${esc(dayName(better.r[0].m.date, better.d))} looks better (${better.r[0].total})</button>` : '');
-  $('daySub').textContent = (top.m.busy ? 'Weekend or holiday, so crowded spots lose points. ' : 'Weekday, so busy spots are fair game. ')
-    + (state.day > 0 ? 'Avalanche ratings shown are today\'s.' : '');
-  $('list').innerHTML = cur.r.map((x, i) => row(x, i === 0)).join('');
-  $('cal').innerHTML = days.map(({d, r}) => {
-    const t = r[0];
-    return `<button class="day" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
-      ${d === best.d ? '<span class="best">Best</span>' : ''}
-      <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
-      <span class="dn">${t.m.date.getDate()}</span>
-      <span class="sc" style="background:${scoreColor(t.total)}">${t.total}</span></button>`;
-  }).join('');
-  store.set('sled-ui', {mode: state.mode});
 }
 
-function summary(m){
-  const bits = [];
-  if (m.storm >= 1) bits.push(`${r0(m.storm)}" new in 72 hours`);
+function renderHome(){
+  const days = [];
+  for (let d = 0; d < 7; d++) { const r = rank(d); if (r.close.length) days.push({d, r}); }
+  if (!days.length) return;
+  if (!days.some(x => x.d === state.day)) state.day = 0;
+  const cur = days.find(x => x.d === state.day), {close, worth, far} = cur.r;
+  const top = close[0], date = top.m.date;
+  const late = state.day === 1 && new Date().getHours() >= 17;
+
+  $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}` + (late ? ' (planning for tomorrow)' : '');
+  $('pickTitle').textContent = top.total >= 40 ? `Go to ${top.m.s.name}` : `Rough day. Best bet: ${top.m.s.name}`;
+  const bestDay = days.reduce((a, b) => b.r.close[0].total > a.r.close[0].total ? b : a);
+  let sub = `Score ${top.total}. ${summary(top)}`;
+  if (worth[0]) sub += ` If you can do a long day, ${worth[0].m.s.name} scores ${worth[0].total} (${hm(worth[0].m.s.drive)} drive).`;
+  $('pickSub').innerHTML = esc(sub) + (bestDay.d !== state.day && bestDay.r.close[0].total - top.total >= 10
+    ? ` <button class="lnk" type="button" data-d="${bestDay.d}">${esc(dayName(bestDay.r.close[0].m.date, bestDay.d))} looks better (${bestDay.r.close[0].total})</button>` : '');
+
+  $('daySub').textContent = (top.m.busy ? 'Weekend or holiday: crowded zones are flagged. ' : 'Weekday: busy zones are fair game. ')
+    + (state.day > 0 ? 'Avalanche ratings are today\'s; check CAIC the night before.' : '');
+  $('close').innerHTML = close.map((x, i) => row(x, i === 0)).join('');
+  $('worthWrap').hidden = !worth.length;
+  $('worth').innerHTML = worth.map(x => row(x, false)).join('');
+  $('farSum').textContent = worth.length ? 'Other farther zones, 2 to 4 hours' : 'Farther zones, 2 to 4 hours (none worth the drive)';
+  $('far').innerHTML = far.map(x => row(x, false)).join('');
+
+  $('cal').innerHTML = days.map(({d, r}) => {
+    const t = r.close[0], snow = Math.max(...r.all.map(x => x.m.dayOf));
+    return `<button class="day" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
+      ${d === bestDay.d ? '<span class="best">Best</span>' : ''}
+      <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
+      <span class="dn">${t.m.date.getDate()}</span>
+      <span class="sc" style="background:${scoreColor(t.total)}">${t.total}</span>
+      <span class="sn">${snow >= 1 ? r0(snow) + '"' : ''}</span></button>`;
+  }).join('');
+}
+
+function summary(x){
+  const m = x.m, bits = [];
+  if (state.mode === 'pow') {
+    bits.push(m.raw72 >= 1 ? `${r0(m.raw72)}" new in 3 days` : 'no new snow');
+    bits.push(x.word.toLowerCase());
+  } else bits.push(`feels like ${r0(x.chill)}°F on the sled`);
   if (m.base != null) bits.push(`${r0(m.base)}" base`);
-  bits.push(sky(m).toLowerCase());
-  bits.push(`high ${r0(m.hi)}°F`);
-  bits.push(`gusts ${r0(m.gust)} mph`);
+  bits.push(sky(m).toLowerCase(), `gusts ${r0(m.gust)} mph`, `${hm(m.s.drive)} drive`);
   return bits.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
+}
+
+function avyChip(a){
+  const av = a?.level ? AVY[a.level] : null;
+  return av ? `<span class="avy" style="background:${av[1]};${a.level === 5 ? 'color:#fff' : ''}">${av[0]}</span>` : '–';
 }
 
 function row(x, open){
   const m = x.m, s = m.s;
-  const line = [m.storm >= 1 ? `${r0(m.storm)}" new` : null, m.base != null ? `${r0(m.base)}" base` : null, sky(m), `${Math.floor(s.drive/60)}h ${pad(s.drive%60)}m`].filter(Boolean).join(' · ');
+  const line = [state.mode === 'pow' ? (m.raw72 >= 1 ? `${r0(m.raw72)}" new` : 'No new snow') : `Feels ${r0(x.chill)}°`,
+    m.base != null ? `${r0(m.base)}" base` : null, sky(m), hm(s.drive)].filter(Boolean).join(' · ');
+  const fig = (v, l) => `<div class="fig"><b>${v}</b><span>${l}</span></div>`;
+  const figs = state.mode === 'pow'
+    ? [fig(r0(m.raw72) + '"', '3 day new'), fig(esc(x.word), 'Snow'), fig(m.base == null ? '–' : r0(m.base) + '"', 'Base (' + m.src + ')'), fig(esc(sky(m)), 'Sky'), fig(r0(m.gust), 'Gusts mph'), fig(avyChip(m.avy), 'Avy danger')]
+    : [fig(r0(x.chill) + '°', 'Feels on sled'), fig(r0(m.hi) + '° / ' + r0(m.lo) + '°', 'High / low'), fig(esc(sky(m)), 'Sky'), fig(r0(m.gust), 'Gusts mph'), fig(m.base == null ? '–' : r0(m.base) + '"', 'Base (' + m.src + ')'), fig(avyChip(m.avy), 'Avy danger')];
   return `<details class="row"${open ? ' open' : ''}><summary>
-    <span class="score mini" style="background:${scoreColor(x.total)}">${x.total}</span>
-    <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>${card(x)}</details>`;
+    <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
+    <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>
+    <div class="body">
+      <div class="meta">${esc(scoreWord(x.total))} · ~${hm(s.drive)} drive · ${esc(s.elev.toLocaleString())} ft. ${esc(s.note)}</div>
+      <div class="figs">${figs.join('')}</div>
+      ${x.flags.length ? `<ul class="flags">${x.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}
+      <div class="links"><a href="#z-${s.id}"><b>Zone page</b></a>${links(s, m.avy)}</div>
+    </div></details>`;
 }
 
-function card({m, total, flags}){
-  const s = m.s, a = m.avy, av = a?.level ? AVY[a.level] : null;
-  const fig = (v, l) => `<div class="fig"><b>${v}</b><span>${l}</span></div>`;
-  const avyTxt = av ? `<span class="avy" style="background:${av[1]};${a.level === 5 ? 'color:#fff' : ''}">${av[0]}</span>` : '–';
-  return `<article class="spot">
-    <div class="meta">${esc(scoreWord(total))} · ~${Math.floor(s.drive/60)}h ${pad(s.drive%60)}m drive · ${esc(s.elev.toLocaleString())} ft. ${esc(s.note)}</div>
+function links(s, a){
+  return `<a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}">NWS forecast</a>
+    ${s.wy ? '' : `<a href="${esc(a?.link || 'https://avalanche.state.co.us/')}">CAIC forecast</a>`}
+    <a href="https://opensnow.com/explore#${s.lat},${s.lon}">OpenSnow</a>
+    ${s.wy ? '' : `<a href="https://trails.colorado.gov/map?lat=${s.lat}&lng=${s.lon}&zoom=12">COTREX</a>`}
+    <a href="https://www.google.com/maps/dir/Aspen+Park,+CO/${s.lat},${s.lon}">Directions</a>`;
+}
+
+// ---------- Render: zone page ----------
+async function renderZone(id){
+  const i = SPOTS.findIndex(s => s.id === id), s = SPOTS[i], w = state.wx?.[i];
+  if (!s || !w) { location.hash = ''; return; }
+  const D = w.daily, t0 = state.t0;
+  const from = Math.max(0, t0 - 3), to = Math.min(D.time.length, t0 + 8);
+  const idx = []; for (let k = from; k < to; k++) idx.push(k);
+  const max = Math.max(6, ...idx.map(k => D.snowfall_sum[k] || 0));
+  const lab = k => k === t0 ? 'Today' : parseYmd(D.time[k]).toLocaleDateString('en-US', {weekday: 'short'});
+  const past = idx.filter(k => k < t0).reduce((a, k) => a + (D.snowfall_sum[k] || 0), 0);
+  const next = idx.filter(k => k >= t0).reduce((a, k) => a + (D.snowfall_sum[k] || 0), 0);
+  const st = state.snotel[s.snotel];
+  const days = []; for (let d = 0; d < 7; d++) { const m = metrics(i, d); if (m) days.push({d, m, p: score(m, 'pow'), k: score(m, 'kids')}); }
+
+  $('zone').innerHTML = `<button class="back" type="button" id="back">‹ All zones</button>
+    <h2>${esc(s.name)}</h2>
+    <p class="meta">~${hm(s.drive)} from Aspen Park · riding around ${esc(s.elev.toLocaleString())} ft · ${esc(s.note)}</p>
     <div class="figs">
-      ${fig(r0(m.storm) + '"', '72 hr new')}
-      ${fig(m.base == null ? '–' : r0(m.base) + '"', 'Base (' + m.src + ')')}
-      ${fig(esc(sky(m)), 'Sky')}
-      ${fig(r0(m.hi) + '° / ' + r0(m.lo) + '°', 'High / low')}
-      ${fig(r0(m.gust), 'Gusts mph')}
-      ${fig(avyTxt, 'Avy danger')}
+      <div class="fig"><b>${r0(past)}"</b><span>Last 3 days</span></div>
+      <div class="fig"><b>${r0(next)}"</b><span>Next 8 days</span></div>
+      <div class="fig"><b>${st ? r0(st.depth) + '"' : '–'}</b><span>Snow depth (SNOTEL)</span></div>
+      <div class="fig"><b>${s.wy ? 'None' : avyChip(state.avy[s.id])}</b><span>Avy danger today</span></div>
     </div>
-    ${flags.length ? `<ul class="flags">${flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}
-    <div class="links">
-      <a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}">NWS forecast</a>
-      <a href="${esc(a?.link || 'https://avalanche.state.co.us/')}">CAIC forecast</a>
-      <a href="https://opensnow.com/explore#${s.lat},${s.lon}">OpenSnow</a>
-      <a href="https://trails.colorado.gov/map?lat=${s.lat}&lng=${s.lon}&zoom=12">COTREX</a>
-      <a href="https://www.google.com/maps/dir/Aspen+Park,+CO/${s.lat},${s.lon}">Directions</a>
-    </div>
-  </article>`;
+    <h3 class="sec">Snowfall, past 3 days and next 8</h3>
+    <div class="chart" role="img" aria-label="Daily snowfall bars">${idx.map(k => {
+      const v = D.snowfall_sum[k] || 0;
+      return `<div class="col ${k < t0 ? 'past' : k === t0 ? 'now' : ''}"><b>${v >= 0.5 ? r0(v) : ''}</b><i style="height:${v / max * 100}%"></i></div>`;
+    }).join('')}</div>
+    <div class="xl">${idx.map(k => `<span>${esc(lab(k))}</span>`).join('')}</div>
+    <h3 class="sec">Snow depth, last 30 days</h3>
+    <p class="sub" id="histNote">Loading SNOTEL…</p>
+    <svg class="spark" id="spark" aria-label="Snow depth trend"></svg>
+    <h3 class="sec">Day by day</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Day</th><th>Off-trail</th><th>Kids</th><th>New</th><th>Hi / lo °F</th><th>Gust</th><th>Snow</th></tr></thead>
+      <tbody>${days.map(({d, m, p, k}) => `<tr><td>${esc(dayName(m.date, d))}</td><td>${p.total}</td><td>${k.total}</td><td>${r0(m.dayOf)}"</td><td>${r0(m.hi)} / ${r0(m.lo)}</td><td>${r0(m.gust)}</td><td>${esc(p.word)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="links">${links(s, state.avy[s.id])}</div>`;
+  $('back').addEventListener('click', () => { location.hash = ''; });
+
+  try {
+    const h = state.hist[s.snotel] || (state.hist[s.snotel] = (await snotelData([s.snotel], 30))[s.snotel] || []);
+    if (location.hash !== '#z-' + id) return;
+    drawSpark(h);
+  } catch { $('histNote').textContent = 'SNOTEL history did not load.'; }
+}
+
+function drawSpark(h){
+  const svg = $('spark'), note = $('histNote');
+  if (!h.length) { note.textContent = 'No recent SNOTEL readings.'; return; }
+  const W = svg.clientWidth || 320, H = 90, max = Math.max(...h.map(v => v.value), 1);
+  const pts = h.map((v, i) => [i / Math.max(1, h.length - 1) * (W - 8) + 4, H - 6 - v.value / max * (H - 16)]);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<path d="M${pts.map(p => p.join(',')).join('L')}L${pts[pts.length-1][0]},${H}L${pts[0][0]},${H}Z" fill="var(--snow)" opacity=".18"/>
+    <path d="M${pts.map(p => p.join(',')).join('L')}" fill="none" stroke="var(--snow)" stroke-width="2.5"/>`;
+  const first = h[0].value, last = h[h.length - 1].value, chg = last - first;
+  note.textContent = `${r0(last)}" now, ${chg >= 0 ? 'up' : 'down'} ${r0(Math.abs(chg))}" from ${r0(first)}" a month ago.`;
+}
+
+// ---------- Routing ----------
+function route(){
+  header();
+  if (!state.wx) return;
+  const z = location.hash.match(/^#z-([a-z]+)$/);
+  $('home').hidden = !!z; $('zone').hidden = !z;
+  if (z) { renderZone(z[1]); scrollTo(0, 0); } else renderHome();
+  store.set('sled-ui', {mode: state.mode});
 }
 
 // ---------- Events ----------
-$('m-guys').addEventListener('click', () => { state.mode = 'guys'; render(); });
-$('m-kids').addEventListener('click', () => { state.mode = 'kids'; render(); });
+$('m-pow').addEventListener('click', () => { state.mode = 'pow'; route(); });
+$('m-kids').addEventListener('click', () => { state.mode = 'kids'; route(); });
 $('refresh').addEventListener('click', load);
-const pickDay = e => { const b = e.target.closest('button[data-d]'); if (b) { state.day = +b.dataset.d; render(); $('pick').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } };
+const pickDay = e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  state.day = +b.dataset.d; renderHome();
+  $('pick').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+};
 $('cal').addEventListener('click', pickDay);
 $('pickSub').addEventListener('click', pickDay);
+addEventListener('hashchange', route);
 addEventListener('claude:export', e => {
-  const r = state.wx ? rank(state.day) : [];
-  e.detail?.setRows?.('#list', r.map(x => ({Spot: x.m.s.name, Score: x.total, '72 hr new (in)': r0(x.m.storm), 'Base (in)': r0(x.m.base), Sky: sky(x.m), High: r0(x.m.hi), 'Gusts (mph)': r0(x.m.gust), 'Avy': x.m.avy?.level ? AVY[x.m.avy.level][0] : '', Notes: x.flags.map(f => f[1]).join('; ')})));
+  const r = state.wx ? rank(state.day).all : [];
+  e.detail?.setRows?.('#close', r.map(x => ({Zone: x.m.s.name, Score: x.total, Drive: hm(x.m.s.drive), '3 day new (in)': r0(x.m.raw72), 'Base (in)': r0(x.m.base), Sky: sky(x.m), 'Gusts (mph)': r0(x.m.gust), Notes: x.flags.map(f => f[1]).join('; ')})));
 });
 
-const cache = store.get('sled-cache');
-if (cache?.wx) {
-  Object.assign(state, {wx: cache.wx, snotel: cache.snotel || {}, avy: cache.avy || {}, at: cache.at});
-  const i = state.wx[0].daily.time.indexOf(ymd(new Date())); state.t0 = i >= 0 ? i : 3;
-}
-render();
+const cache = store.get('sled-cache2');
+if (cache?.wx?.length === SPOTS.length) { Object.assign(state, {wx: cache.wx, snotel: cache.snotel || {}, avy: cache.avy || {}, at: cache.at}); setT0(); }
+route();
 load();
 }
 </script>
