@@ -1,5 +1,5 @@
 // Keeps the app itself available offline. Forecast data is cached by the page in localStorage.
-const CACHE = 'sled-v1';
+const CACHE = 'sled-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -1,6 +1,6 @@
 {
-  "name": "Where to sled",
-  "short_name": "Sled",
+  "name": "Brap Map",
+  "short_name": "Brap Map",
   "description": "Where to snowmobile today: Colorado and southern Wyoming zones ranked by snow, weather and distance.",
   "start_url": "./",
   "scope": "./",
