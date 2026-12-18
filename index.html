@@ -367,7 +367,7 @@ async function load(){
     step(getAvy(), v => { state.avy = v; }, 'Avalanche ratings did not load, check CAIC'),
     step(getModels(), v => { state.models = v; }, 'Model comparison did not load'),
   ]);
-  state.notes = notes;
+  state.notes = notes.length >= 3 && state.at ? [`No signal. Showing conditions saved ${new Date(state.at).toLocaleString('en-US', {weekday: 'short', hour: 'numeric', minute: '2-digit'})}`] : notes;
   if (state.wx) store.set('sled-cache3', {wx: state.wx, snotel: state.snotel, avy: state.avy, at: state.at});
   route();
 }
