@@ -72,6 +72,9 @@ details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var
 .spots .mk button[aria-pressed=true][data-m=try]{background:var(--acc);border-color:var(--acc);color:#fff}
 .spots .mk button[aria-pressed=true][data-m=skip]{background:#6b7a8c;border-color:#6b7a8c;color:#fff}
 .spots input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);width:100%}
+.spots h4{margin:10px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.spots .ways li{gap:3px}
+.spots .el{display:flex;gap:14px;font-size:14px}
 .spots .fine{font-size:13px;color:var(--mute);margin:4px 0 12px}
 
 .ll{color:var(--mute);font-size:13px;white-space:nowrap}
@@ -814,6 +817,38 @@ const SUBS = {
   columbine: [['Hahns Peak', 'Riding around the peak.'], ['Farwell Mountain', 'Trees and meadows west of Columbine.'], ['Big Red Park', 'Open parks north of Columbine.']],
   battle: [['Battle Pass / Battle Lake', 'The main area at the WY-70 closure.'], ['Bottle Creek', 'Groomed trails near the closure.']],
 };
+// Other ways into each zone (the main lot comes from pk). [name, lat, lon, minutes from home, uses I-70, note, COTREX path, approximate]
+const ENTRY = {
+  peru: [['Hall Valley / Handcart Gulch (US-285)', 39.4825, -105.7926, 45, false, 'Off US-285 near Grant. Climb Hall Valley or Handcart Gulch toward Webster Pass and over to Montezuma. Steep avalanche terrain near the pass, experts only. Plowing ends low on the road.', 'roads/hall-valley-8126', true],
+         ['Top of Montezuma Rd (Webster Pass connection)', 39.5637, -105.8608, 95, true, 'Where the Webster Pass snowmobile connection leaves Montezuma Rd.', 'roads/webster-pass-snowmobile-connection-22550', true]],
+  georgia: [['Hall Valley / Handcart Gulch (US-285)', 39.4825, -105.7926, 45, false, 'Closer to home than Michigan Creek. Climbs toward Webster Pass and Red Cone; steeper and higher. Plowing ends low on the road.', 'roads/hall-valley-8126', true]],
+  vail: [['Camp Hale Main Winter Trailhead', 39.43618, -106.32535, 130, true, 'Ride north on Resolution Rd into the Vail Pass area.', 'trailheads/camp-hale-main-22284', false]],
+  camphale: [['Tennessee Pass Trailhead', 39.36255, -106.31126, 125, true, 'South end, at the top of Tennessee Pass on US-24.', 'trailheads/tennessee-pass-870', false],
+             ['Homestake Winter Trailhead', 39.47426, -106.36209, 125, true, 'North end, up US-24 from Minturn.', 'trailheads/homestake-22285', false],
+             ['Vail Pass Trailhead', 39.52806, -106.21832, 90, true, 'Ride south on Resolution Rd into Camp Hale. Fee area.', 'trailheads/vail-pass-2947', false]],
+  cottonwood: [['St. Elmo, over Tincup Pass', 38.7039, -106.3458, 155, false, 'Ride over Tincup Pass to Tincup and Taylor Park from the St. Elmo side.', null, false]],
+  stelmo: [['Denny Creek, over Cottonwood Pass', 38.81495, -106.33451, 140, false, 'Reach Taylor Park and Tincup from the Cottonwood Pass side instead.', 'trailheads/denny-creek-2207', false]],
+  monarch: [['Marshall Pass Winter Trailhead', 38.40728, -106.41518, 195, false, 'Groomed Marshall Pass road from the west side.', 'trailheads/marshall-pass-22652', false]],
+  cameron: [['Michigan River Winter Trailhead', 40.511, -106.0268, 205, false, 'West side near Gould; State Forest State Park trails.', 'trailheads/michigan-river-23021', false],
+            ['Long Draw Parking (Winter)', 40.58099, -105.85298, 180, false, 'East side, up the Poudre Canyon below the pass. Long Draw Rd.', 'trailheads/winter-959', false]],
+  gore: [['Gore Flats Winter Trailhead', 40.07151, -106.61954, 170, true, 'West of Gore Pass on CO-134; open flats.', 'trailheads/gore-flats-23018', false]],
+  rabbit: [['Rabbit Ears Pass Trailhead', 40.40134, -106.61834, 170, true, 'Near the pass on US-40.', 'trailheads/rabbit-ears-pass-2215', false],
+           ['Muddy Creek Trailhead', 40.38769, -106.61878, 165, true, 'East summit, toward Muddy Pass.', 'trailheads/muddy-creek-1003', false]],
+};
+function entryLi(name, la, lo, min, i70, note, path, approx, main){
+  const at = `${la},${lo}`;
+  return `<li><b>${esc(name)}${main ? ' <em class="pk">Main lot</em>' : ''}</b>
+    <span>~${hm(min)} from home · ${i70 ? 'uses I-70' : 'no I-70'}${approx ? ' · approximate spot' : ''}</span>
+    ${note ? `<span>${esc(note)}</span>` : ''}
+    <span class="el"><a href="https://www.google.com/maps/search/?api=1&query=${at}" target="_blank" rel="noopener">Map</a>
+    <a href="https://www.google.com/maps/dir/?api=1&destination=${at}" target="_blank" rel="noopener">Directions</a>
+    ${path ? `<a href="https://trails.colorado.gov/${path}" target="_blank" rel="noopener">COTREX</a>` : ''}</span></li>`;
+}
+function waysIn(s){
+  const main = s.pk ? entryLi(s.pkName, ...s.pk.split(',').map(Number), s.drive, !!ROUTE[s.id]?.i70, '', s.pkUrl ? s.pkUrl.split('.gov/')[1] : null, false, true)
+    : entryLi('Main area (exact lot not confirmed)', s.lat, s.lon, s.drive, !!ROUTE[s.id]?.i70, '', null, true, true);
+  return `<h4>Ways in</h4><ul class="ways">${main}${(ENTRY[s.id] || []).map(e => entryLi(...e, false)).join('')}</ul>`;
+}
 const SPOT_MARK = {been: 'Been', try: 'Want to try', skip: 'Skip'};
 function spotsBox(s){
   const list = SUBS[s.id]; if (!list) return '';
@@ -821,11 +856,14 @@ function spotsBox(s){
   const tries = list.filter(([n]) => saved[`${s.id}|${n}`]?.mark === 'try').map(([n]) => n);
   const been = list.filter(([n]) => saved[`${s.id}|${n}`]?.mark === 'been').length;
   const sum = [been ? `${been} been` : '', tries.length ? `${tries.length} to try: ${tries.join(', ')}` : ''].filter(Boolean).join(' · ');
-  return `<details class="spots" data-z="${s.id}"><summary>Spots in this zone (${list.length})${sum ? `<small>${esc(sum)}</small>` : ''}</summary>
+  const nw = 1 + (ENTRY[s.id] || []).length;
+  return `<details class="spots" data-z="${s.id}"><summary>Spots and ways in (${list.length} spots, ${nw} way${nw > 1 ? 's' : ''} in)${sum ? `<small>${esc(sum)}</small>` : ''}</summary>
+    <h4>Spots</h4>
     <ul>${list.map(([n, note]) => { const k = `${s.id}|${n}`, v = saved[k] || {};
       return `<li><b>${esc(n)}</b><span>${esc(note)}</span>
         <div class="mk" role="group" aria-label="${esc(n)}">${Object.entries(SPOT_MARK).map(([m, l]) => `<button type="button" data-k="${esc(k)}" data-m="${m}" aria-pressed="${v.mark === m}">${l}</button>`).join('')}</div>
         <input type="text" data-k="${esc(k)}" placeholder="Your notes" value="${esc(v.note || '')}" aria-label="Notes for ${esc(n)}"></li>`; }).join('')}</ul>
+    ${waysIn(s)}
     <p class="fine">Check COTREX for motorized boundaries before riding a new spot.</p></details>`;
 }
 function saveSpot(k, patch){
@@ -875,6 +913,7 @@ async function renderZone(id){
   const st = state.snotel[s.snotel];
   const days = []; for (let d = 0; d < DAYS; d++) { const m = metrics(i, d); if (m) days.push({d, m, p: score(m, 'pow'), k: score(m, 'kids')}); }
 
+  const keepOpen = $('zone').querySelector(`.spots[data-z="${s.id}"]`)?.open;
   $('zone').innerHTML = `<button class="back" type="button" id="back">‹ All zones</button>
     <h2>${esc(s.name)}</h2>
     <p class="meta">~${hm(s.drive)} from Aspen Park, ${hm(s.den)} from Denver · riding around ${esc(s.elev.toLocaleString())} ft · ${esc(s.note)}</p>
@@ -905,6 +944,7 @@ async function renderZone(id){
     </table></div>
     <div class="links">${links(s, state.avy[s.id])}</div>`;
   $('back').addEventListener('click', () => { location.hash = ''; });
+  if (keepOpen) $('zone').querySelector('.spots').open = true;
 
   try {
     const h = state.hist[s.snotel] || (state.hist[s.snotel] = (await snotelData([s.snotel], 30))[s.snotel] || []);
