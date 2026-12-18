@@ -729,7 +729,7 @@ function links(s, a){
   return `<a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}">NWS forecast</a>
     ${s.wy ? '' : `<a href="${esc(a?.link || 'https://avalanche.state.co.us/')}">CAIC forecast</a>`}
     <a href="https://opensnow.com/explore#${s.lat},${s.lon}">OpenSnow</a>
-    ${s.wy ? '' : `<a href="https://trails.colorado.gov/map?lat=${s.lat}&lng=${s.lon}&zoom=12">COTREX</a>`}
+    ${s.wy ? '' : `<a href="https://trails.colorado.gov/map/@${s.lat},${s.lon},12z">COTREX</a>`}
     <a href="${s.wy ? 'https://map.wyoroad.info/' : 'https://maps.cotrip.org/'}">Roads and cams (${esc(s.cam)})</a>
     <a href="https://www.google.com/maps/dir/Aspen+Park,+CO/${s.lat},${s.lon}">Directions</a>`;
 }
