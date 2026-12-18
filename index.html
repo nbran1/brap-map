@@ -56,6 +56,8 @@ details.row{background:var(--card);border:1px solid var(--line);border-radius:14
 details.row summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;min-height:58px}
 details.row summary::-webkit-details-marker{display:none}
 details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
+details.row.pick{border:2px solid var(--acc)}
+.pk{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#fff;font-style:normal;font-size:12px;font-weight:700;vertical-align:2px}
 details.row[open] summary::after{content:"–"}
 .score{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;color:#0c1724;font-family:"Barlow Condensed";font-size:23px;line-height:1}
 .ln b{display:block}
@@ -604,7 +606,7 @@ function renderHome(){
     + (state.day > 0 ? 'Avalanche ratings are today\'s; check CAIC the night before.' : '');
   state.rows = [...close, ...worth, ...far];
   $('zsetSum').textContent = `Zones shown (${SPOTS.length - JSON.parse(state.hiddenKey).length} of ${SPOTS.length})`;
-  $('close').innerHTML = close.map(x => row(x, x === top)).join('');
+  $('close').innerHTML = close.map(x => row(x, x === top, x === top)).join('');
   $('worthWrap').hidden = !worth.length;
   $('worth').innerHTML = worth.map(x => row(x, false)).join('');
   $('farSum').textContent = worth.length ? 'Other farther zones, 2 to 4 hours' : 'Farther zones, 2 to 4 hours (none worth the drive)';
@@ -638,13 +640,13 @@ function avyChip(a){
   return av ? `<span class="avy" style="background:${av[1]};${a.level === 5 ? 'color:#fff' : ''}">${av[0]}</span>` : '–';
 }
 
-function row(x, open){
+function row(x, open, pick){
   const m = x.m, s = m.s;
   const line = [state.mode === 'pow' ? (m.raw72 >= 1 ? `${r0(m.raw72)}" new` : 'No new snow') : `Feels ${r0(x.chill)}°`,
     m.base != null ? `${r0(m.base)}" base` : null, sky(m), hm(s.drive)].filter(Boolean).join(' · ');
-  return `<details class="row" data-i="${state.rows.indexOf(x)}"${open ? ' open' : ''}><summary>
+  return `<details class="row${pick ? ' pick' : ''}" data-i="${state.rows.indexOf(x)}"${open ? ' open' : ''}><summary>
     <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
-    <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>
+    <span class="ln"><b>${esc(s.name)}${pick ? ' <em class="pk">Pick</em>' : ''}</b><span>${esc(line)}</span></span></summary>
     <div class="body">${open ? rowBody(x) : ''}</div></details>`;
 }
 
