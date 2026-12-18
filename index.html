@@ -104,12 +104,16 @@ details.row[open]>summary::after{content:"–"}
 details.far{margin:12px 0 0}
 details.far>summary{cursor:pointer;color:var(--acc2);font-weight:600;min-height:44px;display:flex;align-items:center}
 details.far .list{margin-top:6px}
-#cal{display:flex;gap:6px;padding:16px 2px 4px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -2px}
+#cal{display:flex;gap:8px;padding:16px 2px 4px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -2px}
 #cal::-webkit-scrollbar{display:none}
-#cal .day{flex:0 0 66px;scroll-snap-align:start}
+#cal .day{flex:0 0 80px;scroll-snap-align:start}
 .day.rough{border-style:dashed;opacity:.8}
 .day .best.rgh{background:var(--mute)}
-.day .sp{font-size:11px;color:var(--mute);white-space:nowrap;margin-top:2px}
+.day .sp{display:grid;gap:3px;margin-top:4px;font-size:11px;font-weight:600;white-space:nowrap}
+.day .sp em{font-style:normal;padding:0 6px;border-radius:5px;line-height:1.5}
+.day .sp .cs{background:rgba(59,130,214,.16);color:var(--snow)}
+.day .sp .cw{background:rgba(245,180,0,.16);color:var(--sunfg)}
+.day .est{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);line-height:1}
 .ln>.sw{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
 .sw em{font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;line-height:1.6}
 .sw .cs{background:rgba(59,130,214,.16);background:color-mix(in srgb,var(--snow) 18%,transparent);color:var(--snow)}
@@ -119,7 +123,7 @@ details.far .list{margin-top:6px}
 .day .hl{display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.15}
 .day .hl i{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
 .calnote{margin:6px 0 4px;font-size:13px}
-.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;min-height:44px;position:relative}
+.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px 8px;min-height:44px;position:relative}
 .day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);border-color:var(--acc)}
 .day .dw{font-size:13px;color:var(--mute)}
 .day .dn{font-family:"Barlow Condensed";font-size:22px;line-height:1}
@@ -691,13 +695,13 @@ function renderHome(){
   $('cal').innerHTML = days.map(({d, r}) => {
     const t = r.pick;
     return `<button class="day${d >= SURE ? ' rough' : ''}" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
-      ${d === bestDay.d ? '<span class="best">Best</span>' : d >= SURE ? '<span class="best rgh">Estimate</span>' : ''}
+      ${d === bestDay.d ? '<span class="best">Best</span>' : ''}
       <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
-      <span class="dn">${t.m.date.getDate()}</span>
+      <span class="dn">${t.m.date.getDate()}</span>${d >= SURE ? '<span class="est">Estimate</span>' : ''}
       <span class="ic" aria-hidden="true">${skyIcon(t.m)}</span>
       <span class="hl">${r0(t.m.hi)}°<i>${r0(t.m.lo)}°</i></span>
       <span class="sc" style="background:${scoreColor(t.total)}">${t.total}</span>
-      <span class="sp" title="${esc(splitTxt(t))}">❄${t.snow} ☀${t.wx}</span>
+      <span class="sp" title="${esc(splitTxt(t))}"><em class="cs">❄ ${t.snow}</em><em class="cw">☀ ${t.wx}</em></span>
       <span class="sn">${t.m.daySnow >= 1 ? `${r0(t.m.daySnow)}" snow<small>${snowWhen(t.m)}</small>` : ''}</span></button>`;
   }).join('');
   const cal = $('cal'), sel = cal.querySelector('[aria-pressed=true]');
