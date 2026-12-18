@@ -102,6 +102,9 @@ details.far .list{margin-top:6px}
 #cal .day{flex:0 0 66px;scroll-snap-align:start}
 .day.rough{border-style:dashed;opacity:.8}
 .day .best.rgh{background:var(--mute)}
+.day .sp{font-size:11px;color:var(--mute);white-space:nowrap;margin-top:2px}
+.ln .sw{font-size:13px;color:var(--mute)}
+.ln .sw i{font-style:normal;color:var(--ink);opacity:.75}
 .day .sn small{display:block;font-size:11px;font-weight:500;color:var(--mute);line-height:1.2}
 .day .ic{font-size:20px;line-height:1.1;margin-top:2px}
 .day .hl{display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.15}
@@ -173,7 +176,7 @@ footer p{margin:0 0 8px;max-width:70ch}
       <button id="w-pm" type="button" aria-pressed="false">Afternoon</button>
     </div>
     <div id="cal" role="group" aria-label="Pick a day"></div>
-    <p class="sub calnote">Each day shows its top pick: score, weather during your ride, high and low, and that day's snow (before, during or after your ride window). Swipe for more days; past a week the forecast is rough.</p>
+    <p class="sub calnote">Each day shows its top pick: score, weather during your ride, high and low, and that day's snow (before, during or after your ride window). ❄ is the snow score and ☀ the weather score. Swipe for more days; past a week it's an estimate.</p>
     <section id="pick" aria-live="polite">
       <p class="when" id="dayTitle">Today</p>
       <h2 id="pickTitle">Checking the snow…</h2>
@@ -212,8 +215,9 @@ footer p{margin:0 0 8px;max-width:70ch}
   </section>
 
   <footer>
-    <p><b>Off-trail score.</b> Fresh snow (45 points, last 3 days, newest counts most), snow quality (35: cold, no warm-up and no big wind since the storm) and the riding day itself (20: sun and calm). Then base depth caps it: under 24" off-trail is rocks and stumps, 36" or more is full credit.</p>
-    <p><b>Trail day score.</b> How cold it feels on a moving sled (35 points, wind chill at riding speed plus the wind), trail surface (30: fresh snow in the last 3 days is best, packed trails get half, slushy or icy trails less), sun (20) and calm (15), capped by base depth for the groomers (18" or more is full credit). A 90+ needs nice weather and recent snow.</p>
+    <p><b>Two scores, one pick.</b> Every zone gets a <b>Snow</b> score and a <b>Weather</b> score (0 to 100), and an overall score that ranks the zones.</p>
+    <p><b>Off-trail.</b> Snow: fresh snow (55 points, last 3 days, newest counts most) and snow quality (45: cold and not wind-hammered or crusted), capped by base depth (under 18" barely counts, 36" or more is full credit). Weather: sun and visibility (45), calm (35) and cold on the sled (20); gusts over 45 mph cap it at 35. Overall: the snow score, with bad weather taking off up to a quarter. No new snow means a low score however nice the day is.</p>
+    <p><b>Trail day.</b> Snow: the trail surface (fresh snow in the last 3 days is best, packed trails get 40%, slushy or icy trails less), capped by base depth for the groomers (18" or more is full credit). Weather: how cold it feels on a moving sled (50), sun (30) and calm (20); gusts over 45 mph cap it at 35. Overall: 60% weather and 40% trail surface, capped by base. A 90+ needs nice weather and recent snow.</p>
     <p><b>Riding window.</b> Morning scores 8 to noon and afternoon scores noon to 4, using hourly temperature, wind, sun and snowfall. Snow that falls before the window counts as fresh.</p>
     <p><b>Not in the score.</b> Drive time, avalanche danger and crowds are shown as flags. Zones are always listed nearest first. The headline pick is the nearest day trip within 10 points of the best one. At High or Extreme avalanche danger, zones without real low-angle riding drop to the bottom.</p>
     <p><b>Data.</b> Forecast snowfall is a blend of five models from Open-Meteo (NWS National Blend of Models counted double, plus ECMWF, GFS, GEM and ICON) at each zone's riding elevation. Past snowfall takes the higher of the model and the measured SNOTEL depth gain. Snowpack vs normal compares SNOTEL snow water to its long-term median. Weather comes from Open-Meteo, measured snow depth from the nearest NRCS SNOTEL station, and today's CAIC danger via avalanche.org (Wyoming zones have no avalanche center). Drive times from Aspen Park are estimates. OpenSnow has no public feed, so each zone links to it.</p>
@@ -277,7 +281,7 @@ const INFO = {
 };
 SPOTS.forEach(s => Object.assign(s, INFO[s.id]));
 const RIGTXT = {Easy: 'Big plowed lot with room to turn around.', OK: 'Workable, but get there early on busy days.', Tight: 'Roadside or small lot; turning around can be tricky.', Hard: 'Small lot; tough to park and turn a 45 ft rig.'};
-const DAYS = 10, SURE = 7; // days shown; past SURE the forecast is rough
+const DAYS = 10, SURE = 7; // days shown; past SURE the forecast is an estimate
 const DAYTRIP = 120, WORTH = 15;
 const MODELS = [['ncep_nbm_conus','NBM'],['gfs_seamless','GFS'],['ecmwf_ifs025','ECMWF'],['gem_seamless','GEM'],['icon_seamless','ICON']];
 const GEAR = {
@@ -525,14 +529,18 @@ function quality(m){
 
 function score(m, mode){
   const s = m.s, flags = [], calm = lerp(50 - m.gust, 0, 30);
-  let total, extra = {};
+  let total, snowS = 0, wxS = 0, extra = {};
   if (mode === 'pow') {
     const fresh = Math.pow(clamp(m.storm / 16), 0.8);
     const {q, word} = quality(m);
-    const dayQ = (m.dayOf >= 3 ? 0.5 : m.sun) * 0.6 + calm * 0.4;
     const b = m.base;
     const baseF = b == null ? 0.7 : b < 18 ? 0.15 : b < 24 ? 0.3 : b < 36 ? 0.3 + 0.7 * (b - 24) / 12 : 1;
-    total = (45 * fresh + 35 * q + 20 * dayQ) * baseF;
+    // Snow: fresh snow and its quality, capped by base. Weather: visibility/sun, calm, cold on the sled.
+    const chillA = windChill(m.hi, 25 + m.wind * 0.6);
+    snowS = (55 * fresh + 45 * q) * baseF;
+    wxS = 100 * (0.45 * (m.dayOf >= 3 ? 0.5 : m.sun) + 0.35 * calm + 0.2 * lerp(chillA, -15, 15));
+    // Snow drives a pow day; weather can take off up to a quarter
+    total = snowS * (0.75 + 0.25 * wxS / 100);
     extra = {word};
     if (b != null && b < 24) flags.push(['warn', `Only ${r0(b)}" base, rocks and stumps off-trail`]);
     if (m.storm >= 5 && m.sun >= 0.7 && m.dayOf < 1) flags.push(['good', 'Bluebird after a dump']);
@@ -545,13 +553,16 @@ function score(m, mode){
     const baseF = b == null ? 0.8 : b < 8 ? 0.15 : b < 12 ? 0.4 : b < 18 ? 0.4 + 0.6 * (b - 12) / 6 : 1;
     // Trail surface: fresh snow makes soft trails; warm sun makes slush; dry spells after warm days get firm and icy
     const fresh = clamp(m.raw72 / 4), slush = m.hi > 34, icy = m.raw72 < 1 && m.warmSince > 36;
-    const surface = clamp(0.5 + 0.5 * fresh - (slush ? 0.2 : 0) - (icy ? 0.15 : 0));
-    total = (35 * comfort + 20 * m.sun + 15 * calm + 30 * surface) * baseF;
+    const surface = clamp(0.4 + 0.6 * fresh - (slush ? 0.2 : 0) - (icy ? 0.15 : 0));
+    snowS = 100 * surface * baseF;
+    wxS = (50 * comfort + 30 * m.sun + 20 * calm) * (m.dayOf >= 3 ? 0.8 : 1);
+    // Weather leads a trail day, trail surface counts, and a thin base caps it all
+    total = (0.6 * wxS + 0.4 * 100 * surface) * baseF;
     if (m.raw72 >= 2) flags.push(['good', `${r0(m.raw72)}" fresh on the trails`]);
     else if (m.raw72 < 0.5) flags.push(['', 'No new snow lately, packed trails']);
     if (slush) flags.push(['warn', 'Warm, trails may turn slushy']);
     if (icy) flags.push(['warn', 'Warm days then no snow, trails may be firm or icy']);
-    if (m.dayOf >= 3) { total *= 0.85; flags.push(['warn', 'Snowing hard, poor visibility']); }
+    if (m.dayOf >= 3) flags.push(['warn', 'Snowing hard, poor visibility']);
     extra = {chill};
     if (chill < 5) flags.push(['warn', `Feels like ${r0(chill)}°F on the sled, cold if kids come`]);
     else if (m.sun >= 0.7 && chill >= 15) flags.push(['good', 'Sunny and bearable']);
@@ -570,8 +581,9 @@ function score(m, mode){
   flags.push(...routeImpact(s, m).flags);
   if (m.busy && s.crowd >= 0.5) flags.push(['warn', s.crowd >= 0.9 ? 'Weekend: lot fills early, go at dawn' : 'Weekend crowds']);
   if (mode === 'pow' && lvl >= 4 && !s.low) extra.demote = true;
-  total = Math.round(Math.max(0, Math.min(100, total)));
-  return {total, flags, ...extra};
+  if (m.gust > 45) wxS = Math.min(wxS, 35);
+  const r100 = v => Math.round(Math.max(0, Math.min(100, v)));
+  return {total: r100(total), snow: r100(snowS), wx: r100(wxS), flags, ...extra};
 }
 
 // Rank: higher score first, closer wins close calls, no-low-angle zones sink on high avalanche days
@@ -597,6 +609,8 @@ function rankRaw(d){
 const dayName = (date, d) => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : date.toLocaleDateString('en-US', {weekday: 'long'});
 const short = date => date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
 const snowWhen = m => m.dayOf >= Math.max(1, 0.3 * m.daySnow) ? 'during ride' : m.snowPre >= 0.5 * m.daySnow ? 'before ride' : 'after ride';
+const grade = v => v >= 80 ? 'great' : v >= 60 ? 'good' : v >= 40 ? 'fair' : 'poor';
+const splitTxt = x => `Snow ${x.snow} · Weather ${x.wx}`;
 const skyIcon = m => m.dayOf >= 1 || (m.daySnow >= 2 && m.sun < 0.4) ? '🌨️' : m.sun >= 0.7 ? '☀️' : m.sun >= 0.4 ? '⛅' : '☁️';
 const sky = m => m.dayOf >= 3 ? `Snowing, ${r0(m.dayOf)}"` : m.dayOf >= 1 ? 'Light snow' : m.sun >= 0.7 ? 'Sunny' : m.sun >= 0.4 ? 'Partly sunny' : 'Cloudy';
 
@@ -647,10 +661,10 @@ function renderHome(){
   const top = cur.r.pick, date = top.m.date;
   const late = state.day === 1 && new Date().getHours() >= 17;
 
-  $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}, ${WIN[state.win][2].toLowerCase()} ride` + (late ? ' (planning for tomorrow)' : '') + (state.day >= SURE ? ' (rough forecast, check back)' : '');
+  $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}, ${WIN[state.win][2].toLowerCase()} ride` + (late ? ' (planning for tomorrow)' : '') + (state.day >= SURE ? ' (estimate, check back)' : '');
   $('pickTitle').textContent = top.total >= 40 ? `Go to ${top.m.s.name}` : `Rough day. Best bet: ${top.m.s.name}`;
   const bestDay = days.filter(x => x.d < SURE).reduce((a, b) => b.r.best > a.r.best ? b : a);
-  let sub = `Score ${top.total}. ${summary(top)}`;
+  let sub = `Score ${top.total}: ${grade(top.wx)} weather, ${grade(top.snow)} snow (${splitTxt(top)}). ${summary(top)}`;
   if (worth[0]) sub += ` If you can do a long day, ${worth[0].m.s.name} scores ${worth[0].total} (${hm(worth[0].m.s.drive)} drive).`;
   $('pickSub').innerHTML = esc(sub) + (bestDay.d !== state.day && bestDay.r.best - cur.r.best >= 10
     ? ` <button class="lnk" type="button" data-d="${bestDay.d}">${esc(dayName(bestDay.r.pick.m.date, bestDay.d))} looks better (${bestDay.r.best})</button>` : '');
@@ -668,12 +682,13 @@ function renderHome(){
   $('cal').innerHTML = days.map(({d, r}) => {
     const t = r.pick;
     return `<button class="day${d >= SURE ? ' rough' : ''}" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
-      ${d === bestDay.d ? '<span class="best">Best</span>' : d >= SURE ? '<span class="best rgh">Rough</span>' : ''}
+      ${d === bestDay.d ? '<span class="best">Best</span>' : d >= SURE ? '<span class="best rgh">Estimate</span>' : ''}
       <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
       <span class="dn">${t.m.date.getDate()}</span>
       <span class="ic" aria-hidden="true">${skyIcon(t.m)}</span>
       <span class="hl">${r0(t.m.hi)}°<i>${r0(t.m.lo)}°</i></span>
-      <span class="sc" style="background:${scoreColor(r.best)}">${r.best}</span>
+      <span class="sc" style="background:${scoreColor(t.total)}">${t.total}</span>
+      <span class="sp" title="${esc(splitTxt(t))}">❄${t.snow} ☀${t.wx}</span>
       <span class="sn">${t.m.daySnow >= 1 ? `${r0(t.m.daySnow)}" snow<small>${snowWhen(t.m)}</small>` : ''}</span></button>`;
   }).join('');
   const cal = $('cal'), sel = cal.querySelector('[aria-pressed=true]');
@@ -703,7 +718,7 @@ function row(x, open, pick){
     m.base != null ? `${r0(m.base)}" base` : null, `${skyIcon(m)} ${sky(m)}`, hm(s.drive)].filter(Boolean).join(' · ');
   return `<details class="row${pick ? ' pick' : ''}" data-i="${state.rows.indexOf(x)}"${open ? ' open' : ''}><summary>
     <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
-    <span class="ln"><b>${esc(s.name)}${pick ? ' <em class="pk">Pick</em>' : ''}</b><span>${esc(line)}</span></span></summary>
+    <span class="ln"><b>${esc(s.name)}${pick ? ' <em class="pk">Pick</em>' : ''}</b><span>${esc(line)}</span><span class="sw"><i>Snow</i> ${x.snow} <i>Weather</i> ${x.wx}</span></span></summary>
     <div class="body">${open ? rowBody(x) : ''}</div></details>`;
 }
 
