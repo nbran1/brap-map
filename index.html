@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brap Map</title>
-<meta name="claude:search" content="A snowmobile conditions app for Colorado and southern Wyoming riding zones. It opens on today's best day-trip spots for an off-trail pow day or a chill trail day (kids welcome), flags farther zones only when they are worth the drive, and has a seven-day calendar plus a page per zone with snowfall history, forecast and snowpack.">
+<meta name="claude:search" content="A snowmobile conditions app for Colorado and southern Wyoming riding zones. It opens on today's best day-trip spots for an off-trail pow day or a chill trail day (kids welcome), flags farther zones only when they are worth the drive, and has a ten-day calendar plus a page per zone with snowfall history, forecast and snowpack.">
 <meta name="theme-color" content="#0c1724">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -97,7 +97,12 @@ details.row[open] summary::after{content:"–"}
 details.far{margin:12px 0 0}
 details.far>summary{cursor:pointer;color:var(--acc2);font-weight:600;min-height:44px;display:flex;align-items:center}
 details.far .list{margin-top:6px}
-#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding-top:16px}
+#cal{display:flex;gap:6px;padding:16px 2px 4px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -2px}
+#cal::-webkit-scrollbar{display:none}
+#cal .day{flex:0 0 66px;scroll-snap-align:start}
+.day.rough{border-style:dashed;opacity:.8}
+.day .best.rgh{background:var(--mute)}
+.day .sn small{display:block;font-size:11px;font-weight:500;color:var(--mute);line-height:1.2}
 .day .ic{font-size:20px;line-height:1.1;margin-top:2px}
 .day .hl{display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.15}
 .day .hl i{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
@@ -107,7 +112,7 @@ details.far .list{margin-top:6px}
 .day .dw{font-size:13px;color:var(--mute)}
 .day .dn{font-family:"Barlow Condensed";font-size:22px;line-height:1}
 .day .sc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#0c1724;margin:4px 0 0}
-.day .sn{font-size:12px;color:var(--snow);font-weight:600;min-height:18px}
+.day .sn{font-size:12px;color:var(--snow);font-weight:600;min-height:32px;text-align:center;line-height:1.3}
 .day .best{position:absolute;top:-9px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:0 5px}
 #zone{padding:18px 0 0}
 #zone h2{font-size:clamp(32px,7vw,46px);margin:6px 0 4px}
@@ -168,7 +173,7 @@ footer p{margin:0 0 8px;max-width:70ch}
       <button id="w-pm" type="button" aria-pressed="false">Afternoon</button>
     </div>
     <div id="cal" role="group" aria-label="Pick a day"></div>
-    <p class="sub calnote">Each day shows its top pick: score, weather, high and low, and snowfall that day.</p>
+    <p class="sub calnote">Each day shows its top pick: score, weather during your ride, high and low, and that day's snow (before, during or after your ride window). Swipe for more days; past a week the forecast is rough.</p>
     <section id="pick" aria-live="polite">
       <p class="when" id="dayTitle">Today</p>
       <h2 id="pickTitle">Checking the snow…</h2>
@@ -223,55 +228,56 @@ footer p{margin:0 0 8px;max-width:70ch}
 // snotel: nearest NRCS station. elev: typical riding elevation (ft).
 const Z = (id, name, lat, lon, elev, drive, kids, pow, crowd, low, snotel, note, extra = {}) => ({id, name, lat, lon, elev, drive, kids, pow, crowd, low, snotel, note, ...extra});
 const SPOTS = [
-  Z('georgia','Georgia Pass / Michigan Creek',39.418,-105.862,10300,55,.6,.35,.2,true,'937:CO:SNTL','Closest riding to home. Forest roads and meadows up from Jefferson; needs a good snow year.'),
-  Z('jones','Jones Pass',39.768,-105.853,11000,65,.3,.95,.6,false,'970:CO:SNTL','Front Range pow off US-40. Steep avalanche terrain above the road almost everywhere.'),
-  Z('rollins','Rollins Pass (east)',39.902,-105.645,10500,75,.5,.45,.3,true,'564:CO:SNTL','Old railroad grade climbing toward the Divide from East Portal. Mellow grade, often wind-scoured up high.'),
-  Z('peru','Peru Creek / Montezuma',39.597,-105.865,10600,75,.55,.6,.4,true,'505:CO:SNTL','Mellow packed road up the valley; Saints John and Webster Pass for bigger riding.'),
+  Z('georgia','Georgia Pass / Michigan Creek',39.418,-105.862,10300,60,.6,.35,.2,true,'937:CO:SNTL','Closest riding to home. Forest roads and meadows up from Jefferson; needs a good snow year.'),
+  Z('jones','Jones Pass',39.768,-105.853,11000,70,.3,.95,.6,false,'970:CO:SNTL','Front Range pow off US-40. Steep avalanche terrain above the road almost everywhere.'),
+  Z('rollins','Rollins Pass (east)',39.902,-105.645,10500,90,.5,.45,.3,true,'564:CO:SNTL','Old railroad grade climbing toward the Divide from East Portal. Mellow grade, often wind-scoured up high.'),
+  Z('peru','Peru Creek / Montezuma',39.597,-105.865,10600,90,.55,.6,.4,true,'505:CO:SNTL','Mellow packed road up the valley; Saints John and Webster Pass for bigger riding.'),
   Z('vail','Vail Pass Rec Area',39.530,-106.217,11000,90,1,.8,1,true,'415:CO:SNTL','Groomed Shrine Pass trails for kids, open bowls for pow. Fee area; the lot fills early on weekends.'),
   Z('corona','Corona Pass / Rollins west (Winter Park)',39.900,-105.740,10800,100,.8,.8,.8,true,'335:CO:SNTL','The west side of Rollins Pass up from Winter Park. Groomed Fraser Valley trails for the kids, open terrain toward Corona Pass for pow. Mind the wilderness boundaries.'),
-  Z('camphale','Camp Hale / Tennessee Pass',39.420,-106.310,10200,120,.75,.6,.45,true,'485:CO:SNTL','Wide groomed trails through the Camp Hale valley and meadows up toward Tennessee Pass. Good low-angle riding.'),
-  Z('leadville','Leadville / Turquoise Lake',39.270,-106.400,10500,110,.75,.55,.3,true,'547:CO:SNTL','Groomed loops around Turquoise Lake and up the Hagerman Pass road. High and cold.'),
-  Z('grandlake','Grand Lake trails',40.255,-105.860,9200,135,.95,.55,.5,true,'793:CO:SNTL','130+ miles of groomed trail. Great family day with a lunch stop in town.'),
-  Z('redfeather','Red Feather Lakes',40.800,-105.700,9000,135,.65,.25,.2,true,'438:CO:SNTL','Rolling forest trails northwest of Fort Collins. Lower snow; best after storms from the east.'),
+  Z('camphale','Camp Hale / Tennessee Pass',39.420,-106.310,10200,130,.75,.6,.45,true,'485:CO:SNTL','Wide groomed trails through the Camp Hale valley and meadows up toward Tennessee Pass. Good low-angle riding.'),
+  Z('leadville','Leadville / Turquoise Lake',39.270,-106.400,10500,125,.75,.55,.3,true,'547:CO:SNTL','Groomed loops around Turquoise Lake and up the Hagerman Pass road. High and cold.'),
+  Z('grandlake','Grand Lake trails',40.255,-105.860,9200,140,.95,.55,.5,true,'793:CO:SNTL','130+ miles of groomed trail. Great family day with a lunch stop in town.'),
+  Z('redfeather','Red Feather Lakes',40.800,-105.700,9000,160,.65,.25,.2,true,'438:CO:SNTL','Rolling forest trails northwest of Fort Collins. Lower snow; best after storms from the east.'),
   Z('cottonwood','Cottonwood Pass (Buena Vista)',38.820,-106.320,10000,140,.5,.6,.3,true,'1100:CO:SNTL','Closed highway from the winter gate up to the pass, with bowls off the top.'),
   Z('willow','Willow Creek Pass',40.350,-106.090,9800,150,.7,.6,.25,true,'869:CO:SNTL','Groomed trails off Hwy 125 north of Granby. Quiet, with good snow for its elevation.'),
   Z('stelmo','St. Elmo / Tincup',38.704,-106.345,10600,155,.6,.7,.5,true,'1100:CO:SNTL','Ghost town staging. Packed road to Tincup; big terrain on Tincup and Hancock passes.'),
-  Z('gore','Gore Pass / Lynx Pass',40.120,-106.540,9500,165,.75,.55,.2,true,'607:CO:SNTL','Big network of groomed forest roads west of Kremmling. Gentle and uncrowded.'),
-  Z('rabbit','Rabbit Ears Pass (east)',40.405,-106.625,9600,165,.8,.75,.45,true,'709:CO:SNTL','Motorized east side around Dumont Lake: rolling meadows, deep snow, gentle terrain.'),
-  Z('monarch','Old Monarch / Marshall Pass',38.497,-106.325,11000,170,.5,.7,.35,true,'701:CO:SNTL','Old Monarch Pass road and Marshall Pass. High, open terrain along the Divide.'),
-  Z('cameron','Cameron Pass (west side)',40.530,-105.930,10200,175,.55,.85,.4,true,'551:CO:SNTL','Deep and consistent. Check COTREX for the motorized boundaries.'),
-  Z('buffalo','Buffalo Pass',40.537,-106.680,10300,180,.3,1,.5,true,'825:CO:SNTL','The deepest snow in Colorado. Big day from home; worth it after a storm.'),
-  Z('snowy','Snowy Range (WY)',41.330,-106.200,10000,195,.8,.75,.3,true,'367:WY:SNTL','200+ miles of groomed trail west of Laramie. Needs a Wyoming trail permit.',{wy:true}),
-  Z('columbine','North Routt / Columbine',40.860,-106.970,8800,225,.7,.8,.3,true,'467:CO:SNTL','Deep, consistent snow around Hahns Peak up to the Wyoming line.'),
-  Z('battle','Battle Pass (WY)',41.160,-107.180,9900,230,.6,.85,.2,true,'673:WY:SNTL','Sierra Madre riding near Encampment. Wyoming permit needed; no avalanche center.',{wy:true}),
+  Z('gore','Gore Pass / Lynx Pass',40.120,-106.540,9500,160,.75,.55,.2,true,'607:CO:SNTL','Big network of groomed forest roads west of Kremmling. Gentle and uncrowded.'),
+  Z('rabbit','Rabbit Ears Pass (east)',40.405,-106.625,9600,170,.8,.75,.45,true,'709:CO:SNTL','Motorized east side around Dumont Lake: rolling meadows, deep snow, gentle terrain.'),
+  Z('monarch','Old Monarch / Marshall Pass',38.497,-106.325,11000,165,.5,.7,.35,true,'701:CO:SNTL','Old Monarch Pass road and Marshall Pass. High, open terrain along the Divide.'),
+  Z('cameron','Cameron Pass (west side)',40.530,-105.930,10200,190,.55,.85,.4,true,'551:CO:SNTL','Deep and consistent. Check COTREX for the motorized boundaries.'),
+  Z('buffalo','Buffalo Pass',40.537,-106.680,10300,190,.3,1,.5,true,'825:CO:SNTL','The deepest snow in Colorado. Big day from home; worth it after a storm.'),
+  Z('snowy','Snowy Range (WY)',41.330,-106.200,10000,205,.8,.75,.3,true,'367:WY:SNTL','200+ miles of groomed trail west of Laramie. Needs a Wyoming trail permit.',{wy:true}),
+  Z('columbine','North Routt / Columbine',40.860,-106.970,8800,230,.7,.8,.3,true,'467:CO:SNTL','Deep, consistent snow around Hahns Peak up to the Wyoming line.'),
+  Z('battle','Battle Pass (WY)',41.160,-107.180,9900,285,.6,.85,.2,true,'673:WY:SNTL','Sierra Madre riding near Encampment. Wyoming permit needed; no avalanche center.',{wy:true}),
 ];
 // Trailhead details (check before you go). den: minutes from South Broadway, Denver.
 // th: trailhead elevation (ft). rig: how a Ram 1500 with a 2-place enclosed trailer (about 45 ft) fits: Easy, OK, Tight or Hard. cam: nearest road camera to look for.
 const INFO = {
-  georgia:{lot:'Michigan Creek Rd trailhead parking, Jefferson, CO',den:65,th:9800,rig:'Tight',park:'Roadside where plowing ends on Michigan Creek Rd. Get there early with trailers.',fee:'No fee. Colorado sled registration.',amen:'No facilities. Gas and food in Jefferson or Fairplay.',cam:'US-285 at Grant, below Kenosha',camId:9285,camAt:'39.4569,-105.7176'},
-  jones:{pk:'39.77086,-105.85369',pkName:'Jones Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/jones-pass-1043',lot:'Jones Pass trailhead, Empire, CO',den:65,th:10300,rig:'Tight',park:'Pullouts near the Henderson Mill turnoff on US-40. Tight with two trailers; full by mid-morning on weekends.',fee:'No fee.',amen:'No facilities. Food in Empire.',cam:'US-40 Berthoud Falls',camId:964,camAt:'39.7700,-105.8135'},
-  rollins:{pk:'39.90291,-105.64408',pkName:'East Portal Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/east-portal-2332',lot:'Moffat Tunnel East Portal trailhead, Rollinsville, CO',den:75,th:9200,rig:'Hard',park:'Small lot near East Portal with limited trailer turnaround.',fee:'No fee.',amen:'No facilities. Food in Nederland or Rollinsville.',cam:'CO-119 above Black Hawk',camId:26613,camAt:'39.7694,-105.4502'},
-  peru:{pk:'39.5921,-105.87103',pkName:'Peru Creek Road Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/peru-creek-road-2993',lot:'Peru Creek trailhead, Montezuma Rd, Dillon, CO',den:75,th:10000,rig:'Hard',park:'Small Peru Creek lot on Montezuma Rd. Fills on weekends; hard with trailers.',fee:'No fee.',amen:'No facilities. Food in Keystone or Dillon.',cam:'I-70 Eisenhower Tunnel',camId:27341,camAt:'39.6775,-105.9389'},
+  georgia:{lot:'Michigan Creek Rd trailhead parking, Jefferson, CO',den:90,th:9800,rig:'Tight',park:'Roadside where plowing ends on Michigan Creek Rd. Get there early with trailers.',fee:'No fee. Colorado sled registration.',amen:'No facilities. Gas and food in Jefferson or Fairplay.',cam:'US-285 at Grant, below Kenosha',camId:9285,camAt:'39.4569,-105.7176'},
+  jones:{pk:'39.77086,-105.85369',pkName:'Jones Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/jones-pass-1043',lot:'Jones Pass trailhead, Empire, CO',den:75,th:10300,rig:'Tight',park:'Pullouts near the Henderson Mill turnoff on US-40. Tight with two trailers; full by mid-morning on weekends.',fee:'No fee.',amen:'No facilities. Food in Empire.',cam:'US-40 Berthoud Falls',camId:964,camAt:'39.7700,-105.8135'},
+  rollins:{pk:'39.90291,-105.64408',pkName:'East Portal Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/east-portal-2332',lot:'Moffat Tunnel East Portal trailhead, Rollinsville, CO',den:90,th:9200,rig:'Hard',park:'Small lot near East Portal with limited trailer turnaround.',fee:'No fee.',amen:'No facilities. Food in Nederland or Rollinsville.',cam:'CO-119 above Black Hawk',camId:26613,camAt:'39.7694,-105.4502'},
+  peru:{pk:'39.5921,-105.87103',pkName:'Peru Creek Road Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/peru-creek-road-2993',lot:'Peru Creek trailhead, Montezuma Rd, Dillon, CO',den:95,th:10000,rig:'Hard',park:'Small Peru Creek lot on Montezuma Rd. Fills on weekends; hard with trailers.',fee:'No fee.',amen:'No facilities. Food in Keystone or Dillon.',cam:'I-70 Eisenhower Tunnel',camId:27341,camAt:'39.6775,-105.9389'},
   vail:{pk:'39.52806,-106.21832',pkName:'Vail Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/vail-pass-2947',lot:'Vail Pass Rest Area, I-70 exit 190, CO',den:95,th:10600,rig:'Easy',park:'Big lot at the I-70 Vail Pass rest area (exit 190), but it fills early on weekends.',fee:'Daily per-rider fee for the rec area.',amen:'Restrooms at the rest area.',cam:'I-70 Vail Pass summit',camId:26595,camAt:'39.5294,-106.2173'},
   corona:{lot:'Rollins Pass Road trailhead parking, Winter Park, CO',den:105,th:9300,rig:'OK',park:'Plowed staging off Rollins Pass Rd (CR 80) above Winter Park. Busy on weekends; arrive early with trailers.',fee:'No fee.',amen:'Gas and food in Winter Park and Fraser.',cam:'US-40 Winter Park',camId:23517,camAt:'39.8566,-105.7527'},
-  camphale:{pk:'39.43618,-106.32535',pkName:'Camp Hale Main Winter Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/camp-hale-main-22284',lot:'Camp Hale snowmobile parking, US-24, CO',den:125,th:9200,rig:'Easy',park:'Plowed pullouts and lots along US-24 at Camp Hale and Tennessee Pass.',fee:'No fee.',amen:'No facilities. Gas and food in Leadville.',cam:'CO-91 Fremont Pass',camId:1020,camAt:'39.3673,-106.1878'},
-  leadville:{pk:'39.25201,-106.36866',pkName:'Sugarloaf Dam Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/sugarloaf-dam-2939',lot:'Turquoise Lake snowmobile parking, Leadville, CO',den:115,th:10000,rig:'Easy',park:'Plowed trailhead lots around Turquoise Lake.',fee:'No fee.',amen:'Gas and food in Leadville.',cam:'CO-91 Fremont Pass',camId:1020,camAt:'39.3673,-106.1878'},
-  grandlake:{lot:'Grand Lake snowmobile trailhead parking, Grand Lake, CO',den:135,th:8400,rig:'Easy',park:'Several plowed staging lots around town; trailer friendly.',fee:'No fee.',amen:'Food, gas and rentals in Grand Lake.',cam:'US-40 Berthoud Falls, below the pass',camId:964,camAt:'39.7700,-105.8135'},
+  camphale:{pk:'39.43618,-106.32535',pkName:'Camp Hale Main Winter Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/camp-hale-main-22284',lot:'Camp Hale snowmobile parking, US-24, CO',den:135,th:9200,rig:'Easy',park:'Plowed pullouts and lots along US-24 at Camp Hale and Tennessee Pass.',fee:'No fee.',amen:'No facilities. Gas and food in Leadville.',cam:'CO-91 Fremont Pass',camId:1020,camAt:'39.3673,-106.1878'},
+  leadville:{pk:'39.25201,-106.36866',pkName:'Sugarloaf Dam Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/sugarloaf-dam-2939',lot:'Turquoise Lake snowmobile parking, Leadville, CO',den:130,th:10000,rig:'Easy',park:'Plowed trailhead lots around Turquoise Lake.',fee:'No fee.',amen:'Gas and food in Leadville.',cam:'CO-91 Fremont Pass',camId:1020,camAt:'39.3673,-106.1878'},
+  grandlake:{lot:'Grand Lake snowmobile trailhead parking, Grand Lake, CO',den:145,th:8400,rig:'Easy',park:'Several plowed staging lots around town; trailer friendly.',fee:'No fee.',amen:'Food, gas and rentals in Grand Lake.',cam:'US-40 Berthoud Falls, below the pass',camId:964,camAt:'39.7700,-105.8135'},
   redfeather:{lot:'Red Feather Lakes snowmobile trailhead parking, CO',den:130,th:8300,rig:'Tight',park:'Small staging lots off Red Feather Lakes Rd.',fee:'No fee.',amen:'Store and gas in Red Feather Lakes.',cam:'US-287 Virginia Dale',camId:19449,camAt:'40.9516,-105.3461'},
-  cottonwood:{pk:'38.81495,-106.33451',pkName:'Denny Creek Trailhead, near the winter gate',pkUrl:'https://trails.colorado.gov/trailheads/denny-creek-2207',lot:'Cottonwood Pass Rd winter closure parking, Buena Vista, CO',den:140,th:9400,rig:'Tight',park:'Roadside at the winter closure gate west of Buena Vista.',fee:'No fee.',amen:'No facilities. Food in Buena Vista.',cam:'US-24 Buena Vista',camId:9294,camAt:'38.8416,-106.1325'},
-  willow:{pk:'40.34965,-106.08992',pkName:'Willow Creek Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/willow-creek-520',lot:'Willow Creek Pass parking, Highway 125, CO',den:145,th:9600,rig:'Easy',park:'Plowed lot at the pass on Hwy 125; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Granby.',cam:'US-40 Berthoud Falls, below the pass',camId:964,camAt:'39.7700,-105.8135'},
-  stelmo:{pk:'38.7039,-106.3458',pkName:'St. Elmo townsite',lot:'St. Elmo parking, Nathrop, CO',den:155,th:9960,rig:'Tight',park:'Staging at St. Elmo; fills on weekends.',fee:'No fee.',amen:'No facilities in winter. Food in Buena Vista or Nathrop.',cam:'US-24 / US-285 Johnson Village',camId:991,camAt:'38.8096,-106.1164'},
-  gore:{pk:'40.07775,-106.55796',pkName:'Gore Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/gore-pass-23020',lot:'Gore Pass trailhead, Highway 134, CO',den:155,th:9500,rig:'Easy',park:'Plowed lot at Gore Pass on Hwy 134; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Kremmling.',cam:'CO-9 Green Mountain Reservoir',camId:22233,camAt:'39.9134,-106.3260'},
-  rabbit:{pk:'40.38907,-106.63575',pkName:'Dumont Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/dumont-649',lot:'Dumont Lake snowmobile parking, Rabbit Ears Pass, CO',den:170,th:9400,rig:'Easy',park:'Big plowed lots near Dumont Lake and Muddy Pass.',fee:'No fee.',amen:'Vault toilets at some lots. Food in Steamboat or Kremmling.',cam:'CO-9 Green Mountain Reservoir',camId:22233,camAt:'39.9134,-106.3260'},
-  monarch:{pk:'38.49616,-106.32511',pkName:'Monarch Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/monarch-pass-893',lot:'Monarch Pass summit parking, US-50, CO',den:165,th:11300,rig:'OK',park:'Parking near the Monarch Pass summit and the Old Monarch road.',fee:'No fee.',amen:'Food at Monarch ski area or in Salida.',cam:'US-50 Monarch Pass',camId:944,camAt:'38.4975,-106.3262'},
-  cameron:{pk:'40.52047,-105.89386',pkName:'Cameron Pass Winter Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/cameron-pass-23024',lot:'Cameron Pass parking, Highway 14, CO',den:165,th:9600,rig:'OK',park:'Lots on the west side toward Gould.',fee:'State parks pass for State Forest State Park lots.',amen:'Food in Gould and Walden.',cam:'CO-14 Cameron Pass',camId:9307,camAt:'40.5044,-105.8985'},
-  buffalo:{pk:'40.53457,-106.78465',pkName:'Dry Lake Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/dry-lake-2443',lot:'Dry Lake trailhead, Buffalo Pass Rd, Steamboat Springs, CO',den:185,th:7200,rig:'OK',park:'Dry Lake trailhead lot; fills on powder weekends.',fee:'No fee.',amen:'Vault toilet at Dry Lake. Food in Steamboat.',cam:'US-40 Steamboat',camId:967,camAt:'40.4591,-106.8218'},
-  snowy:{lot:'Snowy Range snowmobile parking, WY-130, Centennial, WY',den:170,th:9000,rig:'Easy',park:'Plowed staging lots along WY-130 west of Centennial.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Centennial.',cam:'WY-130 Centennial'},
-  columbine:{pk:'40.86156,-106.95975',pkName:'Columbine Parking Lot',pkUrl:'https://trails.colorado.gov/trailheads/columbine-3044',lot:'Hahns Peak snowmobile parking, Clark, CO',den:230,th:8700,rig:'OK',park:'Staging near Columbine and Hahns Peak.',fee:'No fee.',amen:'Limited; food in Clark.',cam:'US-40 Steamboat',camId:967,camAt:'40.4591,-106.8218'},
-  battle:{lot:'Battle Pass winter trailhead, WY-70, Encampment, WY',den:225,th:8500,rig:'OK',park:'Staging at the WY-70 winter closure west of Encampment.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Encampment.',cam:'WY-70 Encampment'},
+  cottonwood:{pk:'38.81495,-106.33451',pkName:'Denny Creek Trailhead, near the winter gate',pkUrl:'https://trails.colorado.gov/trailheads/denny-creek-2207',lot:'Cottonwood Pass Rd winter closure parking, Buena Vista, CO',den:170,th:9400,rig:'Tight',park:'Roadside at the winter closure gate west of Buena Vista.',fee:'No fee.',amen:'No facilities. Food in Buena Vista.',cam:'US-24 Buena Vista',camId:9294,camAt:'38.8416,-106.1325'},
+  willow:{pk:'40.34965,-106.08992',pkName:'Willow Creek Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/willow-creek-520',lot:'Willow Creek Pass parking, Highway 125, CO',den:155,th:9600,rig:'Easy',park:'Plowed lot at the pass on Hwy 125; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Granby.',cam:'US-40 Berthoud Falls, below the pass',camId:964,camAt:'39.7700,-105.8135'},
+  stelmo:{pk:'38.7039,-106.3458',pkName:'St. Elmo townsite',lot:'St. Elmo parking, Nathrop, CO',den:185,th:9960,rig:'Tight',park:'Staging at St. Elmo; fills on weekends.',fee:'No fee.',amen:'No facilities in winter. Food in Buena Vista or Nathrop.',cam:'US-24 / US-285 Johnson Village',camId:991,camAt:'38.8096,-106.1164'},
+  gore:{pk:'40.07775,-106.55796',pkName:'Gore Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/gore-pass-23020',lot:'Gore Pass trailhead, Highway 134, CO',den:165,th:9500,rig:'Easy',park:'Plowed lot at Gore Pass on Hwy 134; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Kremmling.',cam:'CO-9 Green Mountain Reservoir',camId:22233,camAt:'39.9134,-106.3260'},
+  rabbit:{pk:'40.38907,-106.63575',pkName:'Dumont Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/dumont-649',lot:'Dumont Lake snowmobile parking, Rabbit Ears Pass, CO',den:175,th:9400,rig:'Easy',park:'Big plowed lots near Dumont Lake and Muddy Pass.',fee:'No fee.',amen:'Vault toilets at some lots. Food in Steamboat or Kremmling.',cam:'CO-9 Green Mountain Reservoir',camId:22233,camAt:'39.9134,-106.3260'},
+  monarch:{pk:'38.49616,-106.32511',pkName:'Monarch Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/monarch-pass-893',lot:'Monarch Pass summit parking, US-50, CO',den:195,th:11300,rig:'OK',park:'Parking near the Monarch Pass summit and the Old Monarch road.',fee:'No fee.',amen:'Food at Monarch ski area or in Salida.',cam:'US-50 Monarch Pass',camId:944,camAt:'38.4975,-106.3262'},
+  cameron:{pk:'40.52047,-105.89386',pkName:'Cameron Pass Winter Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/cameron-pass-23024',lot:'Cameron Pass parking, Highway 14, CO',den:160,th:9600,rig:'OK',park:'Lots on the west side toward Gould.',fee:'State parks pass for State Forest State Park lots.',amen:'Food in Gould and Walden.',cam:'CO-14 Cameron Pass',camId:9307,camAt:'40.5044,-105.8985'},
+  buffalo:{pk:'40.53457,-106.78465',pkName:'Dry Lake Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/dry-lake-2443',lot:'Dry Lake trailhead, Buffalo Pass Rd, Steamboat Springs, CO',den:195,th:7200,rig:'OK',park:'Dry Lake trailhead lot; fills on powder weekends.',fee:'No fee.',amen:'Vault toilet at Dry Lake. Food in Steamboat.',cam:'US-40 Steamboat',camId:967,camAt:'40.4591,-106.8218'},
+  snowy:{lot:'Snowy Range snowmobile parking, WY-130, Centennial, WY',den:175,th:9000,rig:'Easy',park:'Plowed staging lots along WY-130 west of Centennial.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Centennial.',cam:'WY-130 Centennial'},
+  columbine:{pk:'40.86156,-106.95975',pkName:'Columbine Parking Lot',pkUrl:'https://trails.colorado.gov/trailheads/columbine-3044',lot:'Hahns Peak snowmobile parking, Clark, CO',den:235,th:8700,rig:'OK',park:'Staging near Columbine and Hahns Peak.',fee:'No fee.',amen:'Limited; food in Clark.',cam:'US-40 Steamboat',camId:967,camAt:'40.4591,-106.8218'},
+  battle:{lot:'Battle Pass winter trailhead, WY-70, Encampment, WY',den:255,th:8500,rig:'OK',park:'Staging at the WY-70 winter closure west of Encampment.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Encampment.',cam:'WY-70 Encampment'},
 };
 SPOTS.forEach(s => Object.assign(s, INFO[s.id]));
 const RIGTXT = {Easy: 'Big plowed lot with room to turn around.', OK: 'Workable, but get there early on busy days.', Tight: 'Roadside or small lot; turning around can be tricky.', Hard: 'Small lot; tough to park and turn a 45 ft rig.'};
+const DAYS = 10, SURE = 7; // days shown; past SURE the forecast is rough
 const DAYTRIP = 120, WORTH = 15;
 const MODELS = [['ncep_nbm_conus','NBM'],['gfs_seamless','GFS'],['ecmwf_ifs025','ECMWF'],['gem_seamless','GEM'],['icon_seamless','ICON']];
 const GEAR = {
@@ -308,7 +314,7 @@ async function getWeather(){
     elevation: SPOTS.map(s => Math.round(s.elev * 0.3048)).join(','),
     daily: 'snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,wind_speed_10m_max,sunshine_duration,daylight_duration,sunset',
     hourly: 'snow_depth,temperature_2m,wind_gusts_10m,wind_speed_10m,sunshine_duration,snowfall,precipitation,freezing_level_height',
-    past_days: 3, forecast_days: 8, timezone: 'America/Denver',
+    past_days: 3, forecast_days: DAYS + 1, timezone: 'America/Denver',
     temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', precipitation_unit: 'inch'
   });
   const r = await fetch('https://api.open-meteo.com/v1/forecast?' + p);
@@ -322,7 +328,7 @@ async function getModels(){
     latitude: SPOTS.map(s => s.lat).join(','), longitude: SPOTS.map(s => s.lon).join(','),
     elevation: SPOTS.map(s => Math.round(s.elev * 0.3048)).join(','),
     daily: 'snowfall_sum', models: MODELS.map(m => m[0]).join(','),
-    past_days: 3, forecast_days: 8, timezone: 'America/Denver', precipitation_unit: 'inch'
+    past_days: 3, forecast_days: DAYS + 1, timezone: 'America/Denver', precipitation_unit: 'inch'
   });
   const r = await fetch('https://api.open-meteo.com/v1/forecast?' + p);
   if (!r.ok) throw new Error('models ' + r.status);
@@ -455,7 +461,7 @@ function metricsRaw(i, d){
   const date = parseYmd(D.time[k]);
   let conf = null;
   for (let j = Math.max(state.t0, k - 3); j <= k; j++) { const c = agreement(i, D.time[j]); if (c && c.mean >= 2 && (!conf || c.spread > conf.spread)) conf = c; }
-  return {daySnow: dayTot, s, date, conf, dayGust, sunset, snowLine: W?.snowLine ?? null, dayOf, storm, raw72, base, src, hi, lo, gust, wind, sun, warmSince, windSince, avy: state.avy[s.id] || null, busy: busy(date)};
+  return {daySnow: dayTot, snowPre: pre, s, date, conf, dayGust, sunset, snowLine: W?.snowLine ?? null, dayOf, storm, raw72, base, src, hi, lo, gust, wind, sun, warmSince, windSince, avy: state.avy[s.id] || null, busy: busy(date)};
 }
 
 // Weather during the riding window (morning 8-12 or afternoon 12-4) from hourly data
@@ -590,6 +596,7 @@ function rankRaw(d){
 // ---------- Render: home ----------
 const dayName = (date, d) => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : date.toLocaleDateString('en-US', {weekday: 'long'});
 const short = date => date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+const snowWhen = m => m.dayOf >= Math.max(1, 0.3 * m.daySnow) ? 'during ride' : m.snowPre >= 0.5 * m.daySnow ? 'before ride' : 'after ride';
 const skyIcon = m => m.dayOf >= 1 || (m.daySnow >= 2 && m.sun < 0.4) ? '🌨️' : m.sun >= 0.7 ? '☀️' : m.sun >= 0.4 ? '⛅' : '☁️';
 const sky = m => m.dayOf >= 3 ? `Snowing, ${r0(m.dayOf)}"` : m.dayOf >= 1 ? 'Light snow' : m.sun >= 0.7 ? 'Sunny' : m.sun >= 0.4 ? 'Partly sunny' : 'Cloudy';
 
@@ -633,16 +640,16 @@ function header(){
 
 function renderHome(){
   const days = [];
-  for (let d = 0; d < 7; d++) { const r = rank(d); if (r.close.length) days.push({d, r}); }
+  for (let d = 0; d < DAYS; d++) { const r = rank(d); if (r.close.length) days.push({d, r}); }
   if (!days.length) return;
   if (!days.some(x => x.d === state.day)) state.day = 0;
   const cur = days.find(x => x.d === state.day), {close, worth, far} = cur.r;
   const top = cur.r.pick, date = top.m.date;
   const late = state.day === 1 && new Date().getHours() >= 17;
 
-  $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}, ${WIN[state.win][2].toLowerCase()} ride` + (late ? ' (planning for tomorrow)' : '');
+  $('dayTitle').textContent = `${dayName(date, state.day)}, ${short(date)}, ${WIN[state.win][2].toLowerCase()} ride` + (late ? ' (planning for tomorrow)' : '') + (state.day >= SURE ? ' (rough forecast, check back)' : '');
   $('pickTitle').textContent = top.total >= 40 ? `Go to ${top.m.s.name}` : `Rough day. Best bet: ${top.m.s.name}`;
-  const bestDay = days.reduce((a, b) => b.r.best > a.r.best ? b : a);
+  const bestDay = days.filter(x => x.d < SURE).reduce((a, b) => b.r.best > a.r.best ? b : a);
   let sub = `Score ${top.total}. ${summary(top)}`;
   if (worth[0]) sub += ` If you can do a long day, ${worth[0].m.s.name} scores ${worth[0].total} (${hm(worth[0].m.s.drive)} drive).`;
   $('pickSub').innerHTML = esc(sub) + (bestDay.d !== state.day && bestDay.r.best - cur.r.best >= 10
@@ -660,15 +667,17 @@ function renderHome(){
 
   $('cal').innerHTML = days.map(({d, r}) => {
     const t = r.pick;
-    return `<button class="day" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
-      ${d === bestDay.d ? '<span class="best">Best</span>' : ''}
+    return `<button class="day${d >= SURE ? ' rough' : ''}" type="button" data-d="${d}" aria-pressed="${d === state.day}" aria-label="${esc(dayName(t.m.date, d))}: ${esc(t.m.s.name)}, ${t.total}">
+      ${d === bestDay.d ? '<span class="best">Best</span>' : d >= SURE ? '<span class="best rgh">Rough</span>' : ''}
       <span class="dw">${esc(d === 0 ? 'Today' : t.m.date.toLocaleDateString('en-US',{weekday:'short'}))}</span>
       <span class="dn">${t.m.date.getDate()}</span>
       <span class="ic" aria-hidden="true">${skyIcon(t.m)}</span>
       <span class="hl">${r0(t.m.hi)}°<i>${r0(t.m.lo)}°</i></span>
       <span class="sc" style="background:${scoreColor(r.best)}">${r.best}</span>
-      <span class="sn">${t.m.daySnow >= 1 ? r0(t.m.daySnow) + '" snow' : ''}</span></button>`;
+      <span class="sn">${t.m.daySnow >= 1 ? `${r0(t.m.daySnow)}" snow<small>${snowWhen(t.m)}</small>` : ''}</span></button>`;
   }).join('');
+  const cal = $('cal'), sel = cal.querySelector('[aria-pressed=true]');
+  if (sel && (sel.offsetLeft < cal.scrollLeft || sel.offsetLeft + sel.offsetWidth > cal.scrollLeft + cal.clientWidth)) cal.scrollLeft = sel.offsetLeft - 8;
   renderGear();
 }
 
@@ -849,7 +858,7 @@ async function renderZone(id){
   const past = idx.filter(k => k < t0).reduce((a, k) => a + sf(k), 0);
   const next = idx.filter(k => k >= t0).reduce((a, k) => a + sf(k), 0);
   const st = state.snotel[s.snotel];
-  const days = []; for (let d = 0; d < 7; d++) { const m = metrics(i, d); if (m) days.push({d, m, p: score(m, 'pow'), k: score(m, 'kids')}); }
+  const days = []; for (let d = 0; d < DAYS; d++) { const m = metrics(i, d); if (m) days.push({d, m, p: score(m, 'pow'), k: score(m, 'kids')}); }
 
   $('zone').innerHTML = `<button class="back" type="button" id="back">‹ All zones</button>
     <h2>${esc(s.name)}</h2>
@@ -968,7 +977,7 @@ function warm(){
   const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
   idle(() => {
     const keep = {mode: state.mode, win: state.win};
-    for (const mode of ['pow', 'kids']) for (const win of ['am', 'pm']) { state.mode = mode; state.win = win; for (let d = 0; d < 7; d++) rank(d); }
+    for (const mode of ['pow', 'kids']) for (const win of ['am', 'pm']) { state.mode = mode; state.win = win; for (let d = 0; d < DAYS; d++) rank(d); }
     Object.assign(state, keep);
   });
 }
