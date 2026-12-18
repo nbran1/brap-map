@@ -37,10 +37,11 @@ header p{margin:4px 0 0;color:#9fb1c4;font-size:14px}
 .mk{background:none;border:0}
 .mk b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#0c1724;font:600 13px Barlow,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .leaflet-popup-content{font:14px Barlow,sans-serif}
-.modes{display:flex;gap:8px;margin:18px 0 0}
-.modes button{flex:1;min-height:52px;border:0;border-radius:12px 12px 0 0;background:#1a2d45;color:#c7d5e3;font-weight:600;padding:8px}
-.modes button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
-.modes small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.modes{display:flex;gap:6px;margin:18px 0 0;padding:4px;background:#16263b;border-radius:14px}
+header{padding-bottom:16px!important}
+.modes button{flex:1;min-height:54px;border:0;border-radius:11px;background:none;color:#8ea3b9;font-weight:600;padding:8px}
+.modes button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(255,90,31,.35)}
+.modes small{display:block;font-weight:400;font-size:13px;opacity:.9}
 #pick{padding:14px 0 4px}
 .when{margin:0 0 4px;font-weight:600;color:var(--acc)}
 #pick h2{font-size:clamp(32px,7vw,46px)}
@@ -110,7 +111,7 @@ footer p{margin:0 0 8px;max-width:70ch}
 .ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px}
 .win{display:inline-flex;margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .win button{border:0;background:none;border-radius:999px;padding:0 18px;min-height:40px;font-weight:600;color:var(--mute)}
-.win button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.win button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #zList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px}
 #zList label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
 #zList input{width:22px;height:22px;accent-color:var(--acc);flex:none}
