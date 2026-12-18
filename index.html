@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Where to sled</title>
-<meta name="claude:search" content="A snowmobile conditions app for Colorado and southern Wyoming riding zones. It opens on today's best day-trip spots for an off-trail pow day or a kids trail day, flags farther zones only when they are worth the drive, and has a seven-day calendar plus a page per zone with snowfall history, forecast and snowpack.">
+<meta name="claude:search" content="A snowmobile conditions app for Colorado and southern Wyoming riding zones. It opens on today's best day-trip spots for an off-trail pow day or a chill trail day (kids welcome), flags farther zones only when they are worth the drive, and has a seven-day calendar plus a page per zone with snowfall history, forecast and snowpack.">
 <meta name="theme-color" content="#0c1724">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -131,7 +131,7 @@ footer p{margin:0 0 8px;max-width:70ch}
     </div>
     <div class="modes" role="group" aria-label="Kind of day">
       <button id="m-pow" type="button" aria-pressed="true">Off-trail<small>Pow day with the guys</small></button>
-      <button id="m-kids" type="button" aria-pressed="false">Kids day<small>Groomed trails, warm</small></button>
+      <button id="m-kids" type="button" aria-pressed="false">Trail day<small>Groomed, kids welcome</small></button>
     </div>
   </div>
 </header>
@@ -184,7 +184,7 @@ footer p{margin:0 0 8px;max-width:70ch}
 
   <footer>
     <p><b>Off-trail score.</b> Fresh snow (45 points, last 3 days, newest counts most), snow quality (35: cold, no warm-up and no big wind since the storm) and the riding day itself (20: sun and calm). Then base depth caps it: under 24" off-trail is rocks and stumps, 36" or more is full credit.</p>
-    <p><b>Kids score.</b> How cold it feels on a moving sled (50 points, wind chill at riding speed plus the wind), sun (25) and calm (25), capped by base depth for the groomers (18" or more is full credit).</p>
+    <p><b>Trail day score.</b> How cold it feels on a moving sled (50 points, wind chill at riding speed plus the wind), sun (25) and calm (25), capped by base depth for the groomers (18" or more is full credit).</p>
     <p><b>Riding window.</b> Morning scores 8 to noon and afternoon scores noon to 4, using hourly temperature, wind, sun and snowfall. Snow that falls before the window counts as fresh.</p>
     <p><b>Not in the score.</b> Drive time, avalanche danger and crowds are shown as flags. Zones are always listed nearest first. The headline pick is the nearest day trip within 10 points of the best one. At High or Extreme avalanche danger, zones without real low-angle riding drop to the bottom.</p>
     <p><b>Data.</b> Forecast snowfall is a blend of five models from Open-Meteo (NWS National Blend of Models counted double, plus ECMWF, GFS, GEM and ICON) at each zone's riding elevation. Past snowfall takes the higher of the model and the measured SNOTEL depth gain. Snowpack vs normal compares SNOTEL snow water to its long-term median. Weather comes from Open-Meteo, measured snow depth from the nearest NRCS SNOTEL station, and today's CAIC danger via avalanche.org (Wyoming zones have no avalanche center). Drive times from Aspen Park are estimates. OpenSnow has no public feed, so each zone links to it.</p>
@@ -505,7 +505,7 @@ function score(m, mode){
     total = (50 * comfort + 25 * m.sun + 25 * calm) * baseF;
     if (m.dayOf >= 3) { total *= 0.85; flags.push(['warn', 'Snowing hard, poor visibility']); }
     extra = {chill};
-    if (chill < 5) flags.push(['warn', `Feels like ${r0(chill)}°F on the sled, cold for little ones`]);
+    if (chill < 5) flags.push(['warn', `Feels like ${r0(chill)}°F on the sled, cold if kids come`]);
     else if (m.sun >= 0.7 && chill >= 15) flags.push(['good', 'Sunny and bearable']);
     if (b != null && b < 12) flags.push(['warn', `Thin base for groomers, ${r0(b)}"`]);
   }
@@ -565,7 +565,7 @@ function renderZones(){
 
 function renderGear(){
   const ticks = store.get('sled-gear') || {};
-  $('gearSum').textContent = state.mode === 'pow' ? 'Gear checklist: off-trail day' : 'Gear checklist: kids day';
+  $('gearSum').textContent = state.mode === 'pow' ? 'Gear checklist: off-trail day' : 'Gear checklist: trail day';
   $('gearList').innerHTML = GEAR[state.mode].map((g, i) => {
     const id = `gear-${state.mode}-${i}`;
     return `<label><input type="checkbox" id="${id}"${ticks[id] ? ' checked' : ''}> ${esc(g)}</label>`;
@@ -718,7 +718,7 @@ async function renderZone(id){
     <svg class="spark" id="spark" aria-label="Snow depth trend"></svg>
     <h3 class="sec">Day by day</h3>
     <div class="scroll"><table>
-      <thead><tr><th>Day</th><th>Off-trail</th><th>Kids</th><th>New</th><th>Hi / lo °F</th><th>Gust</th><th>Snow</th></tr></thead>
+      <thead><tr><th>Day</th><th>Off-trail</th><th>Trail</th><th>New</th><th>Hi / lo °F</th><th>Gust</th><th>Snow</th></tr></thead>
       <tbody>${days.map(({d, m, p, k}) => `<tr><td>${esc(dayName(m.date, d))}</td><td>${p.total}</td><td>${k.total}</td><td>${r0(m.dayOf)}"</td><td>${r0(m.hi)} / ${r0(m.lo)}</td><td>${r0(m.gust)}</td><td>${esc(p.word)}</td></tr>`).join('')}</tbody>
     </table></div>
     <div class="links">${links(s, state.avy[s.id])}</div>`;
@@ -763,7 +763,7 @@ function loadLeaflet(){
 }
 async function renderMap(){
   const r = rank(state.day), date = r.close[0]?.m.date;
-  $('mapTitle').textContent = `${state.mode === 'pow' ? 'Off-trail' : 'Kids day'} scores, ${date ? dayName(date, state.day) : ''}`;
+  $('mapTitle').textContent = `${state.mode === 'pow' ? 'Off-trail' : 'Trail day'} scores, ${date ? dayName(date, state.day) : ''}`;
   $('mapSub').textContent = 'Dots show each zone\'s score. Tap one for details. Change the day on the main screen.';
   try { await loadLeaflet(); } catch { $('mapSub').textContent = 'The map could not load. Check your connection.'; return; }
   if (location.hash !== '#map') return;
