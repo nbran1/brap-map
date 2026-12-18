@@ -60,6 +60,20 @@ details.row summary{list-style:none;display:flex;gap:12px;align-items:center;pad
 details.row summary::-webkit-details-marker{display:none}
 details.row summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);flex:none}
 .th+.th{margin-top:10px}
+.spots{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.spots summary{min-height:48px;display:flex;flex-direction:column;justify-content:center;font-weight:600;cursor:pointer;padding:8px 0}
+.spots summary small{font-weight:400;color:var(--mute);font-size:13px}
+.spots ul{list-style:none;margin:0;padding:0}
+.spots li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
+.spots li span{color:var(--mute);font-size:14px}
+.spots .mk{display:flex;gap:6px;flex-wrap:wrap}
+.spots .mk button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}
+.spots .mk button[aria-pressed=true][data-m=been]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.spots .mk button[aria-pressed=true][data-m=try]{background:var(--acc);border-color:var(--acc);color:#fff}
+.spots .mk button[aria-pressed=true][data-m=skip]{background:#6b7a8c;border-color:#6b7a8c;color:#fff}
+.spots input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);width:100%}
+.spots .fine{font-size:13px;color:var(--mute);margin:4px 0 12px}
+
 .ll{color:var(--mute);font-size:13px;white-space:nowrap}
 details.row.pick{border:2px solid var(--acc)}
 .pk{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#fff;font-style:normal;font-size:12px;font-weight:700;vertical-align:2px}
@@ -683,6 +697,7 @@ function rowBody(x){
       ${x.flags.length ? `<ul class="flags">${x.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}
       ${trailhead(s)}
       ${routeBox(s, m)}
+      ${spotsBox(s)}
       <div class="links"><button class="share" type="button" data-i="${state.rows.indexOf(x)}">Share with buddy</button><a href="#z-${s.id}"><b>Zone page</b></a>${links(s, m.avy)}</div>`;
 }
 
@@ -737,6 +752,60 @@ function routeBox(s, m){
   const r = routeImpact(s, m);
   return `<div class="th"><p><b>Route:</b> ${esc(r.way || '')}</p>${r.alt ? `<p><b>Other way:</b> ${esc(r.alt)}</p>` : ''}${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
 }
+// Spots inside each zone, to explore and keep notes on. Check COTREX for motorized boundaries before riding any of them.
+const SUBS = {
+  georgia: [['Michigan Creek Rd to Georgia Pass', 'The main climb from the Jefferson side to the Divide.'], ['Jefferson Lake Rd', 'Road riding up to the lake, mellow.'], ['Hall Valley / Handcart Gulch', 'Off US-285 near Webster Pass. Steeper and higher.']],
+  jones: [['Jones Pass road', 'Climbs from Henderson Mill to the pass.'], ['Upper Jones Pass bowls', 'Open terrain near the Divide. Real avalanche terrain.']],
+  rollins: [['Rollins Pass road (east)', 'Old railroad grade from East Portal toward Needle Eye Tunnel.'], ['Jenny Creek', 'Lower, more sheltered riding near Eldora.'], ['Yankee Doodle Lake', 'Up the grade; often wind-scoured.']],
+  peru: [['Peru Creek Rd', 'Mellow valley road, good for kids.'], ['Saints John', 'Up from Montezuma to the old mining town.'], ['Webster Pass / Deer Creek', 'Bigger, steeper riding from the top of Montezuma Rd.']],
+  vail: [['Shrine Pass Rd', 'The groomed main line, great for kids.'], ['Wilder Gulch', 'Open meadows and bowls toward Ptarmigan Hill.'], ['Corral Creek / Two Elk', 'Trees and powder off Shrine Pass.'], ['Resolution Rd to Camp Hale', 'Long groomed run south toward Camp Hale.']],
+  leadville: [['Turquoise Lake loops', 'Groomed trails around the lake.'], ['Hagerman Pass Rd', 'Climbs west to the Divide.'], ['Mosquito Pass', 'High and exposed, east of town.']],
+  corona: [['Corona Pass / Rollins west', 'Up Rollins Pass Rd from Winter Park toward the Divide.'], ['Vasquez Creek', 'Groomed valley trail south of Winter Park.'], ['St. Louis Creek', 'Groomed trails from Fraser up the valley.'], ['Meadow Creek / Elk Creek', 'Fraser Valley trail system north of town.']],
+  camphale: [['Camp Hale valley loops', 'Wide groomed trails, easy for kids.'], ['Tennessee Pass side', 'Meadows toward Ski Cooper.'], ['Homestake Rd', 'From the Homestake winter trailhead.'], ['Resolution Rd to Vail Pass', 'Links Camp Hale to the Vail Pass area.']],
+  grandlake: [['Grand Lake groomed trails', 'The town trail system.'], ['Stillwater Pass', 'Climb west toward the pass.'], ['Gravel Mountain', 'Ridges and views above Lake Granby.']],
+  redfeather: [['Red Feather groomed loops', 'Mellow trails around the lakes.'], ['Deadman Rd / Deadman Lookout', 'Longer ride north toward the lookout.'], ['Bald Mountain', 'Open terrain west of the lakes.']],
+  cottonwood: [['Cottonwood Pass Rd to the summit', 'Closed road climbing to 12,000 ft.'], ['Over to Taylor Park', 'Big day over the pass into Taylor Park.'], ['Tincup', 'Ride through Taylor Park to the old town. Very long day.']],
+  willow: [['Willow Creek Pass bowls', 'Open terrain at the pass.'], ['Rand / Grizzly Creek', 'North Park side of the pass.'], ['Troublesome Pass', 'Rolling terrain to the west.']],
+  stelmo: [['Tincup Pass road', 'Climbs west from St. Elmo.'], ['Hancock / Alpine Tunnel road', 'Old railroad grade south from St. Elmo.'], ['Chalk Creek valley', 'Mellow riding along the creek.']],
+  gore: [['Gore Pass', 'Rolling terrain on both sides of the pass.'], ['Lynx Pass', 'Trails north toward Lynx Pass.'], ['Gore Flats', 'Open flats from the winter trailhead.']],
+  rabbit: [['Dumont Lake and Base Camp', 'Groomed hub on the east summit.'], ['Muddy Pass', 'Rolling terrain east of Rabbit Ears.']],
+  monarch: [['Old Monarch Pass road', 'Climbs from the summit area.'], ['Marshall Pass', 'Groomed road from the winter trailhead.']],
+  cameron: [['Cameron Pass west bowls', 'Deep snow toward the Nokhu Crags side.'], ['Michigan River / Gould', 'From the Michigan River winter trailhead.'], ['Long Draw Rd', 'East side, from the Long Draw winter lot.']],
+  buffalo: [['Buffalo Pass road to Summit Lake', 'Groomed climb from Dry Lake.'], ['Bowls off the Divide', 'Deep powder past Summit Lake.']],
+  snowy: [['Snowy Range groomed trails', 'The main network off WY-130.'], ['Sand Lake', 'Long trail north to Sand Lake.']],
+  columbine: [['Hahns Peak', 'Riding around the peak.'], ['Farwell Mountain', 'Trees and meadows west of Columbine.'], ['Big Red Park', 'Open parks north of Columbine.']],
+  battle: [['Battle Pass / Battle Lake', 'The main area at the WY-70 closure.'], ['Bottle Creek', 'Groomed trails near the closure.']],
+};
+const SPOT_MARK = {been: 'Been', try: 'Want to try', skip: 'Skip'};
+function spotsBox(s){
+  const list = SUBS[s.id]; if (!list) return '';
+  const saved = store.get('sled-spots') || {};
+  const tries = list.filter(([n]) => saved[`${s.id}|${n}`]?.mark === 'try').map(([n]) => n);
+  const been = list.filter(([n]) => saved[`${s.id}|${n}`]?.mark === 'been').length;
+  const sum = [been ? `${been} been` : '', tries.length ? `${tries.length} to try: ${tries.join(', ')}` : ''].filter(Boolean).join(' · ');
+  return `<details class="spots" data-z="${s.id}"><summary>Spots in this zone (${list.length})${sum ? `<small>${esc(sum)}</small>` : ''}</summary>
+    <ul>${list.map(([n, note]) => { const k = `${s.id}|${n}`, v = saved[k] || {};
+      return `<li><b>${esc(n)}</b><span>${esc(note)}</span>
+        <div class="mk" role="group" aria-label="${esc(n)}">${Object.entries(SPOT_MARK).map(([m, l]) => `<button type="button" data-k="${esc(k)}" data-m="${m}" aria-pressed="${v.mark === m}">${l}</button>`).join('')}</div>
+        <input type="text" data-k="${esc(k)}" placeholder="Your notes" value="${esc(v.note || '')}" aria-label="Notes for ${esc(n)}"></li>`; }).join('')}</ul>
+    <p class="fine">Check COTREX for motorized boundaries before riding a new spot.</p></details>`;
+}
+function saveSpot(k, patch){
+  const all = store.get('sled-spots') || {}; all[k] = {...all[k], ...patch};
+  if (!all[k].mark && !all[k].note) delete all[k];
+  store.set('sled-spots', all);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.spots .mk button'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', String(on));
+  saveSpot(b.dataset.k, {mark: on ? b.dataset.m : null});
+  const box = b.closest('.spots'), z = box.dataset.z, open = box.open;
+  const tmp = document.createElement('div'); tmp.innerHTML = spotsBox(SPOTS.find(x => x.id === z));
+  box.querySelector('summary').innerHTML = tmp.querySelector('summary').innerHTML; box.open = open;
+});
+document.addEventListener('change', e => { const i = e.target.closest('.spots input[data-k]'); if (i) saveSpot(i.dataset.k, {note: i.value.trim()}); });
 function trailhead(s){
   const park = s.pk ? `<p><b>Park at:</b> ${s.pkUrl ? `<a href="${s.pkUrl}" target="_blank" rel="noopener">${esc(s.pkName)}</a>` : esc(s.pkName)} <span class="ll">(${s.pk.replace(',', ', ')})</span></p>`
     : `<p><b>Park at:</b> Exact lot not confirmed yet. Directions go to the middle of the zone, so check the lot before you tow in.</p>`;
@@ -773,6 +842,7 @@ async function renderZone(id){
     <p class="meta">~${hm(s.drive)} from Aspen Park, ${hm(s.den)} from Denver · riding around ${esc(s.elev.toLocaleString())} ft · ${esc(s.note)}</p>
     ${trailhead(s)}
     ${routeBox(s, metrics(i, state.day))}
+    ${spotsBox(s)}
     <div class="figs">
       <div class="fig"><b>${r0(past)}"</b><span>Last 3 days</span></div>
       <div class="fig"><b>${r0(next)}"</b><span>Next 8 days</span></div>
