@@ -87,8 +87,6 @@ th{font-weight:600;color:var(--mute)}
 .scroll{overflow-x:auto}
 footer{border-top:1px solid var(--line);margin:30px 0 0;padding:18px 0 40px;font-size:14px;color:var(--mute)}
 footer p{margin:0 0 8px;max-width:70ch}
-.leave{margin:10px 0 0;font-weight:600}
-.leave span{font-weight:400;color:var(--mute)}
 .th{margin:10px 0 0;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px}
 .th p{margin:2px 0}
 .share{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:0 16px;font-weight:600}
@@ -96,9 +94,6 @@ footer p{margin:0 0 8px;max-width:70ch}
 #gearList label{display:flex;gap:10px;align-items:center;min-height:40px}
 #gearList input{width:22px;height:22px;accent-color:var(--acc)}
 .ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px}
-.log{display:grid;gap:8px;margin-top:8px}
-.log div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
-.log b{font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -187,33 +182,30 @@ const SPOTS = [
   Z('columbine','North Routt / Columbine',40.860,-106.970,8800,225,.7,.8,.3,true,'467:CO:SNTL','Deep, consistent snow around Hahns Peak up to the Wyoming line.'),
   Z('battle','Battle Pass (WY)',41.160,-107.180,9900,230,.6,.85,.2,true,'673:WY:SNTL','Sierra Madre riding near Encampment. Wyoming permit needed; no avalanche center.',{wy:true}),
 ];
-// Trailhead details (check before you go). den: minutes from Denver. cam: nearest road camera to look for.
+// Trailhead details (check before you go). den: minutes from South Broadway, Denver. cam: nearest road camera to look for.
 const INFO = {
-  georgia:{den:75,park:'Roadside where plowing ends on Michigan Creek Rd. Get there early with trailers.',fee:'No fee. Colorado sled registration.',amen:'No facilities. Gas and food in Jefferson or Fairplay.',cam:'US-285 Kenosha Pass'},
+  georgia:{den:65,park:'Roadside where plowing ends on Michigan Creek Rd. Get there early with trailers.',fee:'No fee. Colorado sled registration.',amen:'No facilities. Gas and food in Jefferson or Fairplay.',cam:'US-285 Kenosha Pass'},
   jones:{den:65,park:'Pullouts near the Henderson Mill turnoff on US-40. Tight with two trailers; full by mid-morning on weekends.',fee:'No fee.',amen:'No facilities. Food in Empire.',cam:'US-40 Berthoud Pass'},
-  rollins:{den:70,park:'Small lot near East Portal with limited trailer turnaround.',fee:'No fee.',amen:'No facilities. Food in Nederland or Rollinsville.',cam:'SH-119 near Nederland'},
+  rollins:{den:75,park:'Small lot near East Portal with limited trailer turnaround.',fee:'No fee.',amen:'No facilities. Food in Nederland or Rollinsville.',cam:'SH-119 near Nederland'},
   peru:{den:75,park:'Small Peru Creek lot on Montezuma Rd. Fills on weekends; hard with trailers.',fee:'No fee.',amen:'No facilities. Food in Keystone or Dillon.',cam:'US-6 Loveland Pass'},
   vail:{den:95,park:'Big lot at the I-70 Vail Pass rest area (exit 190), but it fills early on weekends.',fee:'Daily per-rider fee for the rec area.',amen:'Restrooms at the rest area.',cam:'I-70 Vail Pass'},
   leadville:{den:115,park:'Plowed trailhead lots around Turquoise Lake.',fee:'No fee.',amen:'Gas and food in Leadville.',cam:'SH-91 Fremont Pass'},
-  grandlake:{den:130,park:'Several plowed staging lots around town; trailer friendly.',fee:'No fee.',amen:'Food, gas and rentals in Grand Lake.',cam:'US-34 Granby / Grand Lake'},
-  redfeather:{den:120,park:'Small staging lots off Red Feather Lakes Rd.',fee:'No fee.',amen:'Store and gas in Red Feather Lakes.',cam:'US-287 Livermore'},
-  cottonwood:{den:150,park:'Roadside at the winter closure gate west of Buena Vista.',fee:'No fee.',amen:'No facilities. Food in Buena Vista.',cam:'US-24 Buena Vista'},
-  willow:{den:140,park:'Plowed lot at the pass on Hwy 125; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Granby.',cam:'SH-125 Willow Creek Pass'},
-  stelmo:{den:165,park:'Staging at St. Elmo; fills on weekends.',fee:'No fee.',amen:'No facilities in winter. Food in Buena Vista or Nathrop.',cam:'US-24 Buena Vista'},
-  gore:{den:150,park:'Plowed lot at Gore Pass on Hwy 134; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Kremmling.',cam:'SH-134 Gore Pass'},
-  rabbit:{den:165,park:'Big plowed lots near Dumont Lake and Muddy Pass.',fee:'No fee.',amen:'Vault toilets at some lots. Food in Steamboat or Kremmling.',cam:'US-40 Rabbit Ears Pass'},
-  monarch:{den:175,park:'Parking near the Monarch Pass summit and the Old Monarch road.',fee:'No fee.',amen:'Food at Monarch ski area or in Salida.',cam:'US-50 Monarch Pass'},
-  cameron:{den:155,park:'Lots on the west side toward Gould.',fee:'State parks pass for State Forest State Park lots.',amen:'Food in Gould and Walden.',cam:'SH-14 Cameron Pass'},
-  buffalo:{den:180,park:'Dry Lake trailhead lot; fills on powder weekends.',fee:'No fee.',amen:'Vault toilet at Dry Lake. Food in Steamboat.',cam:'US-40 Rabbit Ears Pass'},
-  snowy:{den:160,park:'Plowed staging lots along WY-130 west of Centennial.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Centennial.',cam:'WY-130 Centennial'},
-  columbine:{den:225,park:'Staging near Columbine and Hahns Peak.',fee:'No fee.',amen:'Limited; food in Clark.',cam:'US-40 Steamboat Springs'},
-  battle:{den:220,park:'Staging at the WY-70 winter closure west of Encampment.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Encampment.',cam:'WY-70 Encampment'},
+  grandlake:{den:135,park:'Several plowed staging lots around town; trailer friendly.',fee:'No fee.',amen:'Food, gas and rentals in Grand Lake.',cam:'US-34 Granby / Grand Lake'},
+  redfeather:{den:130,park:'Small staging lots off Red Feather Lakes Rd.',fee:'No fee.',amen:'Store and gas in Red Feather Lakes.',cam:'US-287 Livermore'},
+  cottonwood:{den:140,park:'Roadside at the winter closure gate west of Buena Vista.',fee:'No fee.',amen:'No facilities. Food in Buena Vista.',cam:'US-24 Buena Vista'},
+  willow:{den:145,park:'Plowed lot at the pass on Hwy 125; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Granby.',cam:'SH-125 Willow Creek Pass'},
+  stelmo:{den:155,park:'Staging at St. Elmo; fills on weekends.',fee:'No fee.',amen:'No facilities in winter. Food in Buena Vista or Nathrop.',cam:'US-24 Buena Vista'},
+  gore:{den:155,park:'Plowed lot at Gore Pass on Hwy 134; trailer friendly.',fee:'No fee.',amen:'No facilities. Food in Kremmling.',cam:'SH-134 Gore Pass'},
+  rabbit:{den:170,park:'Big plowed lots near Dumont Lake and Muddy Pass.',fee:'No fee.',amen:'Vault toilets at some lots. Food in Steamboat or Kremmling.',cam:'US-40 Rabbit Ears Pass'},
+  monarch:{den:165,park:'Parking near the Monarch Pass summit and the Old Monarch road.',fee:'No fee.',amen:'Food at Monarch ski area or in Salida.',cam:'US-50 Monarch Pass'},
+  cameron:{den:165,park:'Lots on the west side toward Gould.',fee:'State parks pass for State Forest State Park lots.',amen:'Food in Gould and Walden.',cam:'SH-14 Cameron Pass'},
+  buffalo:{den:185,park:'Dry Lake trailhead lot; fills on powder weekends.',fee:'No fee.',amen:'Vault toilet at Dry Lake. Food in Steamboat.',cam:'US-40 Rabbit Ears Pass'},
+  snowy:{den:170,park:'Plowed staging lots along WY-130 west of Centennial.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Centennial.',cam:'WY-130 Centennial'},
+  columbine:{den:230,park:'Staging near Columbine and Hahns Peak.',fee:'No fee.',amen:'Limited; food in Clark.',cam:'US-40 Steamboat Springs'},
+  battle:{den:225,park:'Staging at the WY-70 winter closure west of Encampment.',fee:'Wyoming snowmobile trail permit.',amen:'Food and gas in Encampment.',cam:'WY-70 Encampment'},
 };
 SPOTS.forEach(s => Object.assign(s, INFO[s.id]));
 const DAYTRIP = 120, WORTH = 15;
-// Shared ride log (Google Sheet). LOG_CSV is the sheet's "Publish to web" CSV link; rides show on zone pages once it is set.
-const LOG_EDIT = 'https://docs.google.com/spreadsheets/d/1MKoRmV6_-onC_hR6KbBCztZanoxnMfzkdAA7As8Y4yk/edit';
-const LOG_CSV = '';
 const MODELS = [['gfs_seamless','GFS'],['ecmwf_ifs025','ECMWF'],['gem_seamless','GEM'],['icon_seamless','ICON']];
 const GEAR = {
   pow: ['Beacon on, batteries checked','Shovel and probe','Read the CAIC forecast','Radios or phones charged','Fuel topped off, plus extra','Spare belt and tools','Tow strap','First aid kit','Extra gloves and goggles','Food and water'],
@@ -239,7 +231,7 @@ const scoreColor = s => s >= 80 ? '#3fd07a' : s >= 60 ? '#a8e05f' : s >= 40 ? '#
 const scoreWord = s => s >= 80 ? 'Send it' : s >= 60 ? 'Good' : s >= 40 ? 'Meh' : 'Skip';
 
 const saved = store.get('sled-ui') || {};
-const state = {mode: saved.mode === 'kids' ? 'kids' : 'pow', day: new Date().getHours() >= 17 ? 1 : 0, wx: null, t0: 3, avy: {}, snotel: {}, at: null, notes: [], hist: {}, models: null, log: [], rows: []};
+const state = {mode: saved.mode === 'kids' ? 'kids' : 'pow', day: new Date().getHours() >= 17 ? 1 : 0, wx: null, t0: 3, avy: {}, snotel: {}, at: null, notes: [], hist: {}, models: null, rows: []};
 
 // ---------- Data ----------
 async function getWeather(){
@@ -269,26 +261,6 @@ async function getModels(){
   if (!r.ok) throw new Error('models ' + r.status);
   const j = await r.json();
   return (Array.isArray(j) ? j : [j]).map(x => x.daily);
-}
-
-function parseCsv(t){
-  const rows = []; let row = [], f = '', q = false;
-  for (let i = 0; i < t.length; i++) {
-    const c = t[i];
-    if (q) { if (c === '"' && t[i+1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
-    else f += c;
-  }
-  if (f || row.length) { row.push(f); rows.push(row); }
-  return rows;
-}
-async function getLog(){
-  if (!LOG_CSV) return [];
-  const r = await fetch(LOG_CSV);
-  if (!r.ok) throw new Error('log ' + r.status);
-  return parseCsv(await r.text()).slice(1).filter(x => x[1]).map(([date, zone, rider, rating, notes]) => ({date, zone: zone.trim(), rider, rating: Number(rating) || null, notes}));
 }
 
 async function snotelData(triplets, days){
@@ -343,7 +315,6 @@ async function load(){
     step(getSnotel(), v => { state.snotel = v; }, 'SNOTEL did not answer, base depth is from the model'),
     step(getAvy(), v => { state.avy = v; }, 'Avalanche ratings did not load, check CAIC'),
     step(getModels(), v => { state.models = v; }, 'Model comparison did not load'),
-    step(getLog(), v => { state.log = v; }, 'Ride log did not load'),
   ]);
   state.notes = notes;
   if (state.wx) store.set('sled-cache2', {wx: state.wx, snotel: state.snotel, avy: state.avy, at: state.at});
@@ -464,17 +435,9 @@ const dayName = (date, d) => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : date.toL
 const short = date => date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
 const sky = m => m.dayOf >= 3 ? `Snowing, ${r0(m.dayOf)}"` : m.dayOf >= 1 ? 'Light snow' : m.sun >= 0.7 ? 'Sunny' : m.sun >= 0.4 ? 'Partly sunny' : 'Cloudy';
 
-const clock = min => { const h = Math.floor(min / 60), mm = ((min % 60) + 60) % 60; return `${(h + 11) % 12 + 1}:${pad(mm)} ${h < 12 ? 'AM' : 'PM'}`; };
-function leave(m){
-  const early = m.busy && m.s.crowd >= 0.5;
-  const arrive = state.mode === 'pow' ? (early ? 450 : 510) : (early ? 510 : 570);
-  return {arrive, me: arrive - m.s.drive, den: arrive - m.s.den};
-}
-const rideStats = s => { const r = state.log.filter(x => x.zone === s.name && x.rating); return r.length ? {avg: r.reduce((a, x) => a + x.rating, 0) / r.length, n: r.length} : null; };
-
 async function share(x, btn){
-  const m = x.m, s = m.s, L = leave(m);
-  const text = `${dayName(m.date, state.day)}: ${s.name}, ${x.total} (${scoreWord(x.total)}). ${summary(x)} Leave Aspen Park ${clock(L.me)}, Denver ${clock(L.den)}.`
+  const m = x.m, s = m.s;
+  const text = `${dayName(m.date, state.day)}: ${s.name}, ${x.total} (${scoreWord(x.total)}). ${summary(x)}`
     + (x.flags.length ? ' ' + x.flags.map(f => f[1]).join('. ') + '.' : '') + ` ${location.origin}${location.pathname}#z-${s.id}`;
   try {
     if (navigator.share) await navigator.share({text});
@@ -567,19 +530,14 @@ function row(x, open){
     <span class="score" style="background:${scoreColor(x.total)}">${x.total}</span>
     <span class="ln"><b>${esc(s.name)}</b><span>${esc(line)}</span></span></summary>
     <div class="body">
-      <div class="meta">${esc(scoreWord(x.total))} · ~${hm(s.drive)} from you, ${hm(s.den)} from Denver · ${esc(s.elev.toLocaleString())} ft. ${esc(s.note)}${(st => st ? ` Your rating: ${st.avg.toFixed(1)}/5 over ${st.n} ride${st.n > 1 ? 's' : ''}.` : '')(rideStats(s))}</div>
+      <div class="meta">${esc(scoreWord(x.total))} · ~${hm(s.drive)} from you, ${hm(s.den)} from Denver · ${esc(s.elev.toLocaleString())} ft. ${esc(s.note)}</div>
       <div class="figs">${figs.join('')}</div>
       ${x.flags.length ? `<ul class="flags">${x.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}
-      ${leaveLine(m)}
       ${trailhead(s)}
       <div class="links"><button class="share" type="button" data-i="${state.rows.indexOf(x)}">Share with buddy</button><a href="#z-${s.id}"><b>Zone page</b></a>${links(s, m.avy)}</div>
     </div></details>`;
 }
 
-function leaveLine(m){
-  const L = leave(m);
-  return `<p class="leave">Leave Aspen Park by ${clock(L.me)}, Denver by ${clock(L.den)} <span>to be riding around ${clock(L.arrive)}${m.busy && m.s.crowd >= 0.5 ? ', early for parking' : ''}.</span></p>`;
-}
 function trailhead(s){
   return `<div class="th"><p><b>Parking:</b> ${esc(s.park)}</p><p><b>Fees and permits:</b> ${esc(s.fee)}</p><p><b>Facilities:</b> ${esc(s.amen)}</p></div>`;
 }
@@ -632,8 +590,6 @@ async function renderZone(id){
       <thead><tr><th>Day</th><th>Off-trail</th><th>Kids</th><th>New</th><th>Hi / lo °F</th><th>Gust</th><th>Snow</th></tr></thead>
       <tbody>${days.map(({d, m, p, k}) => `<tr><td>${esc(dayName(m.date, d))}</td><td>${p.total}</td><td>${k.total}</td><td>${r0(m.dayOf)}"</td><td>${r0(m.hi)} / ${r0(m.lo)}</td><td>${r0(m.gust)}</td><td>${esc(p.word)}</td></tr>`).join('')}</tbody>
     </table></div>
-    <h3 class="sec">Ride log</h3>
-    ${rideLog(s)}
     <div class="links">${links(s, state.avy[s.id])}</div>`;
   $('back').addEventListener('click', () => { location.hash = ''; });
 
@@ -651,14 +607,6 @@ function modelTable(i, days){
   return `<h3 class="sec">Forecast models</h3><p class="sub">Snowfall in inches by model. When they agree, trust the forecast more.</p>
     <div class="scroll"><table><thead><tr><th>Day</th>${MODELS.map(m => `<th>${m[1]}</th>`).join('')}<th>Verdict</th></tr></thead>
     <tbody>${rows.map(({d, a}) => `<tr><td>${esc(parseYmd(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}))}</td>${a.vals.map(v => `<td>${v.toFixed(1)}</td>`).join('')}<td>${esc(a.word || 'Light')}</td></tr>`).join('')}</tbody></table></div>`;
-}
-
-function rideLog(s){
-  const rides = state.log.filter(x => x.zone === s.name).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const add = `<a class="lnk" href="${LOG_EDIT}">Log a ride in the shared sheet</a>`;
-  if (!LOG_CSV) return `<p class="sub">Rides you two log in the shared sheet will show here.</p>${add}`;
-  if (!rides.length) return `<p class="sub">No rides logged here yet.</p>${add}`;
-  return `<div class="log">${rides.slice(0, 10).map(r => `<div><b>${esc(r.date)}</b> · ${esc(r.rider || '')}${r.rating ? ` · ${r.rating}/5` : ''}<br>${esc(r.notes || '')}</div>`).join('')}</div>${add}`;
 }
 
 function drawSpark(h){
