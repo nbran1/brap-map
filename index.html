@@ -12,20 +12,23 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Brap Map">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f7fa,#0c1724);--card:light-dark(#fff,#13233a);--ink:light-dark(#0c1724,#eef4f8);--mute:light-dark(#53657a,#9fb1c4);--line:light-dark(#dbe4ec,#22364f);--acc:#ff5a1f;--acc2:light-dark(#1d5fa8,#7fb6ff);--snow:light-dark(#3b82d6,#7fb6ff)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{color-scheme:light dark;--acc:#ff5a1f;--bg:#f3f7fa;--card:#fff;--ink:#0c1724;--mute:#53657a;--line:#dbe4ec;--acc2:#1d5fa8;--snow:#3b82d6;--err:#9b2c05;--warnbg:#ffe3d6;--warnfg:#8a2a05;--goodbg:#dff3e6;--goodfg:#145a2c}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1724;--card:#13233a;--ink:#eef4f8;--mute:#9fb1c4;--line:#22364f;--acc2:#7fb6ff;--snow:#7fb6ff;--err:#ffb38f;--warnbg:#4a2414;--warnfg:#ffc2a8;--goodbg:#163a26;--goodfg:#a6e7bd}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 a{color:var(--acc2)}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{-webkit-tap-highlight-color:rgba(255,90,31,.2)}
 a,summary,label{touch-action:manipulation}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 header{background:#0c1724;color:#eef4f8;padding:calc(20px + env(safe-area-inset-top)) 0 0}
 header .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{font-size:clamp(34px,7vw,50px)}
@@ -48,7 +51,7 @@ header{padding-bottom:16px!important}
 #pick p{margin:6px 0 0;color:var(--mute)}
 .lnk{background:none;border:0;padding:0;color:var(--acc2);text-decoration:underline;font-weight:600;min-height:32px;text-align:left}
 #status{font-size:14px;color:var(--mute);margin:8px 0 0}
-#status.err{color:light-dark(#9b2c05,#ffb38f)}
+#status.err{color:var(--err)}
 h3.sec{font-size:26px;margin:28px 0 4px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .list{display:grid;gap:10px}
@@ -71,8 +74,8 @@ details.row[open] summary::after{content:"–"}
 .fig span{font-size:13px;color:var(--mute)}
 .flags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .flags li{font-size:14px;border-radius:999px;padding:3px 10px;background:var(--bg)}
-.flags li.warn{background:light-dark(#ffe3d6,#4a2414);color:light-dark(#8a2a05,#ffc2a8)}
-.flags li.good{background:light-dark(#dff3e6,#163a26);color:light-dark(#145a2c,#a6e7bd)}
+.flags li.warn{background:var(--warnbg);color:var(--warnfg)}
+.flags li.good{background:var(--goodbg);color:var(--goodfg)}
 .links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:14px}
 .links a,.links button{min-height:36px;display:inline-flex;align-items:center}
 .avy{display:inline-block;padding:0 8px;border-radius:6px;font-weight:600;color:#0c1724}
@@ -107,7 +110,7 @@ th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mute)}
 .scroll{overflow-x:auto}
-footer{border-top:1px solid var(--line);margin:30px 0 0;padding:18px 0 40px;font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);margin:30px 0 0;padding:18px 0 calc(40px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
 footer p{margin:0 0 8px;max-width:70ch}
 .th{margin:10px 0 0;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px}
 .th p{margin:2px 0}
@@ -912,6 +915,12 @@ route();
 // Reopening the app within 20 minutes reuses saved data; Refresh always pulls fresh
 warm();
 if (!state.at || Date.now() - state.at > 20 * 60e3 || !state.models) load();
+// iPhone keeps home screen apps frozen in the background: refresh stale data when it comes back
+const stale = () => !state.at || Date.now() - state.at > 20 * 60e3;
+let loadingNow = null;
+const loadOnce = () => loadingNow || (loadingNow = Promise.resolve(load()).finally(() => { loadingNow = null; }));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stale()) loadOnce(); });
+addEventListener('pageshow', e => { if (e.persisted && stale()) loadOnce(); });
 }
 </script>
 </body>
