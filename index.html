@@ -246,6 +246,7 @@ footer p{margin:0 0 8px;max-width:70ch}
 const Z = (id, name, lat, lon, elev, drive, kids, pow, crowd, low, snotel, note, extra = {}) => ({id, name, lat, lon, elev, drive, kids, pow, crowd, low, snotel, note, ...extra});
 const SPOTS = [
   Z('georgia','Georgia Pass / Michigan Creek',39.418,-105.862,10300,60,.6,.35,.2,true,'937:CO:SNTL','Closest riding to home. Forest roads and meadows up from Jefferson; needs a good snow year.'),
+  Z('boreas','Boreas Pass / Como (Breckenridge back side)',39.400,-105.950,10800,70,.6,.5,.35,true,'531:CO:SNTL','The old railroad grade over Boreas Pass from Como on US-285, the back side of Breckenridge. Mellow grade for the kids, open terrain up high. Check COTREX for the motorized routes.'),
   Z('jones','Jones Pass',39.768,-105.853,11000,70,.3,.95,.6,false,'970:CO:SNTL','Front Range pow off US-40. Steep avalanche terrain above the road almost everywhere.'),
   Z('rollins','Rollins Pass (east)',39.902,-105.645,10500,90,.5,.45,.3,true,'564:CO:SNTL','Old railroad grade climbing toward the Divide from East Portal. Mellow grade, often wind-scoured up high.'),
   Z('peru','Peru Creek / Montezuma',39.597,-105.865,10600,90,.55,.6,.4,true,'505:CO:SNTL','Mellow packed road up the valley; Saints John and Webster Pass for bigger riding.'),
@@ -271,6 +272,7 @@ const SPOTS = [
 // th: trailhead elevation (ft). rig: how a Ram 1500 with a 2-place enclosed trailer (about 45 ft) fits: Easy, OK, Tight or Hard. cam: nearest road camera to look for.
 const INFO = {
   georgia:{lot:'Michigan Creek Rd trailhead parking, Jefferson, CO',den:90,th:9800,rig:'Tight',park:'Roadside where plowing ends on Michigan Creek Rd. Get there early with trailers.',fee:'No fee. Colorado sled registration.',amen:'No facilities. Gas and food in Jefferson or Fairplay.',cam:'US-285 at Grant, below Kenosha',camId:9285,camAt:'39.4569,-105.7176'},
+  boreas:{go:'39.3200,-105.9010',goName:'Como side, end of plowing on Boreas Pass Rd',lot:'Boreas Pass Rd (County Rd 33), Como, CO',den:100,th:9900,rig:'Tight',park:'Roadside where plowing ends on Boreas Pass Rd above Como. Small pullouts, get there early with the trailer.',fee:'No fee. Colorado sled registration.',amen:'No facilities. Gas and food in Fairplay or Jefferson.',cam:'US-285 at Como',camId:21312,camAt:'39.3152,-105.8819'},
   jones:{pk:'39.77086,-105.85369',pkName:'Jones Pass Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/jones-pass-1043',lot:'Jones Pass trailhead, Empire, CO',den:75,th:10300,rig:'Tight',park:'Pullouts near the Henderson Mill turnoff on US-40. Tight with two trailers; full by mid-morning on weekends.',fee:'No fee.',amen:'No facilities. Food in Empire.',cam:'US-40 Berthoud Falls',camId:964,camAt:'39.7700,-105.8135'},
   rollins:{pk:'39.90291,-105.64408',pkName:'East Portal Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/east-portal-2332',lot:'Moffat Tunnel East Portal trailhead, Rollinsville, CO',den:90,th:9200,rig:'Hard',park:'Small lot near East Portal with limited trailer turnaround.',fee:'No fee.',amen:'No facilities. Food in Nederland or Rollinsville.',cam:'CO-119 above Black Hawk',camId:26613,camAt:'39.7694,-105.4502'},
   peru:{pk:'39.5921,-105.87103',pkName:'Peru Creek Road Trailhead',pkUrl:'https://trails.colorado.gov/trailheads/peru-creek-road-2993',lot:'Peru Creek trailhead, Montezuma Rd, Dillon, CO',den:95,th:10000,rig:'Hard',park:'Small Peru Creek lot on Montezuma Rd. Fills on weekends; hard with trailers.',fee:'No fee.',amen:'No facilities. Food in Keystone or Dillon.',cam:'I-70 Eisenhower Tunnel',camId:27341,camAt:'39.6775,-105.9389'},
@@ -758,6 +760,7 @@ function pctFig(s){
 // How to get there from Aspen Park. i70: uses the busy I-70 stretch west of Floyd Hill. pass: a pass that closes in storms.
 const ROUTE = {
   georgia: {way: 'US-285 over Kenosha Pass to Jefferson, then Michigan Creek Rd.'},
+  boreas: {way: 'US-285 over Kenosha Pass and Red Hill Pass to Como, then up Boreas Pass Rd (County Rd 33).'},
   jones: {way: 'CO-74 to I-70 at Evergreen, west to Empire, then US-40 to Berthoud Falls.', i70: 1},
   rollins: {way: 'C-470 to Golden, Golden Gate Canyon Rd and CO-119 to Rollinsville, then East Portal Rd.', alt: 'I-70 to CO-119 through Black Hawk takes about as long but sits in I-70 traffic. Skip it on weekends.'},
   peru: {way: 'I-70 west through the Eisenhower Tunnel, US-6 to Keystone, then Montezuma Rd.', i70: 1, alt: 'No I-70: US-285 to Fairplay, CO-9 over Hoosier Pass through Breck to Dillon. About 45 min longer, but a sure thing on a weekend morning.'},
@@ -805,6 +808,7 @@ function routeBox(s, m){
 // Spots inside each zone, to explore and keep notes on. Check COTREX for motorized boundaries before riding any of them.
 const SUBS = {
   georgia: [['Michigan Creek Rd to Georgia Pass', 'The main climb from the Jefferson side to the Divide.'], ['Jefferson Lake Rd', 'Road riding up to the lake, mellow.'], ['Hall Valley / Handcart Gulch', 'Off US-285 near Webster Pass. Steeper and higher.']],
+  boreas: [['Boreas Pass Rd from Como', 'The old railroad grade toward the pass. Mellow, good for kids.'], ['Selkirk / North Tarryall', 'Side roads and meadows off the Como side.'], ['Bakers Tank', 'Breck side of the pass, partway up from the winter gate.'], ['Boreas Pass summit', 'Open riding along the Divide on top. Wind-scoured some days.']],
   jones: [['Jones Pass road', 'Climbs from Henderson Mill to the pass.'], ['Upper Jones Pass bowls', 'Open terrain near the Divide. Real avalanche terrain.']],
   rollins: [['Rollins Pass road (east)', 'Old railroad grade from East Portal toward Needle Eye Tunnel.'], ['Jenny Creek', 'Lower, more sheltered riding near Eldora.'], ['Yankee Doodle Lake', 'Up the grade; often wind-scoured.']],
   peru: [['Peru Creek Rd', 'Mellow valley road, good for kids.'], ['Saints John', 'Up from Montezuma to the old mining town.'], ['Webster Pass / Deer Creek', 'Bigger, steeper riding from the top of Montezuma Rd.']],
@@ -830,7 +834,8 @@ const SUBS = {
 const ENTRY = {
   peru: [['Hall Valley / Handcart Gulch (US-285)', 39.4825, -105.7926, 45, false, 'Off US-285 near Grant. Climb Hall Valley or Handcart Gulch toward Webster Pass and over to Montezuma. Steep avalanche terrain near the pass, experts only. Plowing ends low on the road.', 'roads/hall-valley-8126', true],
          ['Top of Montezuma Rd (Webster Pass connection)', 39.5637, -105.8608, 95, true, 'Where the Webster Pass snowmobile connection leaves Montezuma Rd.', 'roads/webster-pass-snowmobile-connection-22550', true]],
-  georgia: [['Hall Valley / Handcart Gulch (US-285)', 39.4825, -105.7926, 45, false, 'Closer to home than Michigan Creek. Climbs toward Webster Pass and Red Cone; steeper and higher. Plowing ends low on the road.', 'roads/hall-valley-8126', true]],
+  georgia: [['Hall Valley / Handcart Gulch (US-285)', 39.4825, -105.7926, 45, false, 'Closer to home than Michigan Creek. Climbs toward Webster Pass and Red Cone; steeper and higher. Plowing ends low on the road.', 'roads/hall-valley-8126', true], ['Tiger Road / Swan River (Breckenridge side)', 39.52184, -105.95991, 100, true, 'The north side of Georgia Pass, up the Swan River from CO-9 north of Breck.', 'trailheads/tiger-road-2885', false]],
+  boreas: [['Breckenridge side: Boreas Pass Rd winter gate', 39.46267, -106.02109, 100, true, 'Up Boreas Pass Rd from Breck to where plowing ends, then ride the grade south to the pass. I-70 to Frisco and CO-9, or US-285 over Hoosier Pass. Busy with skiers and snowshoers near the lot.', 'trailheads/boreas-pass-2435', false]],
   vail: [['Camp Hale Main Winter Trailhead', 39.43618, -106.32535, 130, true, 'Ride north on Resolution Rd into the Vail Pass area.', 'trailheads/camp-hale-main-22284', false]],
   camphale: [['Tennessee Pass Trailhead', 39.36255, -106.31126, 125, true, 'South end, at the top of Tennessee Pass on US-24.', 'trailheads/tennessee-pass-870', false],
              ['Homestake Winter Trailhead', 39.47426, -106.36209, 125, true, 'North end, up US-24 from Minturn.', 'trailheads/homestake-22285', false],
@@ -855,6 +860,7 @@ function entryLi(name, la, lo, min, i70, note, path, approx, main){
 }
 function waysIn(s){
   const main = s.pk ? entryLi(s.pkName, ...s.pk.split(',').map(Number), s.drive, !!ROUTE[s.id]?.i70, '', s.pkUrl ? s.pkUrl.split('.gov/')[1] : null, false, true)
+    : s.go ? entryLi(s.goName, ...s.go.split(',').map(Number), s.drive, !!ROUTE[s.id]?.i70, '', null, true, true)
     : entryLi('Main area (exact lot not confirmed)', s.lat, s.lon, s.drive, !!ROUTE[s.id]?.i70, '', null, true, true);
   return `<h4>Ways in</h4><ul class="ways">${main}${(ENTRY[s.id] || []).map(e => entryLi(...e, false)).join('')}</ul>`;
 }
@@ -893,6 +899,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const i = e.target.closest('.spots input[data-k]'); if (i) saveSpot(i.dataset.k, {note: i.value.trim()}); });
 function trailhead(s){
   const park = s.pk ? `<p><b>Park at:</b> ${s.pkUrl ? `<a href="${s.pkUrl}" target="_blank" rel="noopener">${esc(s.pkName)}</a>` : esc(s.pkName)} <span class="ll">(${s.pk.replace(',', ', ')})</span></p>`
+    : s.go ? `<p><b>Park at:</b> ${esc(s.goName)}, roughly. Directions go to about where the plowing ends, so check it before you tow in.</p>`
     : `<p><b>Park at:</b> Exact lot not confirmed yet. Directions go to the middle of the zone, so check the lot before you tow in.</p>`;
   return `<div class="th">${park}<p><b>Truck and trailer:</b> ${esc(s.rig)}. ${esc(RIGTXT[s.rig])}</p><p><b>Parking:</b> ${esc(s.park)}</p><p><b>Fees and permits:</b> ${esc(s.fee)}</p><p><b>Facilities:</b> ${esc(s.amen)}</p></div>`;
 }
@@ -904,7 +911,7 @@ function links(s, a){
     ${s.wy ? '' : `<a href="https://trails.colorado.gov/map/@${s.lat},${s.lon},12z">COTREX</a>`}
     <a href="${s.camAt ? `https://www.cotrip.org/?layers=cameras%2Croad_conditions%2Cchain%2Ftraction_law&lat=${s.camAt.split(',')[0]}&lng=${s.camAt.split(',')[1]}&zoom=13` : 'https://map.wyoroad.info/'}">${s.camAt ? 'Camera' : 'Roads and cams'} (${esc(s.cam)})</a>
     <a href="https://www.google.com/maps/search/?api=1&query=${s.pk ? s.pk : encodeURIComponent(s.lot)}">${s.pk ? 'Parking on the map' : 'Parking search'}</a>
-    <a href="https://www.google.com/maps/dir/?api=1&destination=${s.pk || `${s.lat},${s.lon}`}">Directions${s.pk ? ' to the lot' : ''}</a>`.replace(/<a href="http/g, '<a target="_blank" rel="noopener" href="http');
+    <a href="https://www.google.com/maps/dir/?api=1&destination=${s.pk || s.go || `${s.lat},${s.lon}`}">Directions${s.pk ? ' to the lot' : ''}</a>`.replace(/<a href="http/g, '<a target="_blank" rel="noopener" href="http');
 }
 
 // ---------- Render: zone page ----------
